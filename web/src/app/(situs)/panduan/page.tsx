@@ -27,7 +27,7 @@ const MUSIM: { b: string; m: Musim; manta?: boolean }[] = [
   { b: "Nov", m: "tenang" },
   { b: "Des", m: "tenang", manta: true },
 ];
-const WARNA: Record<Musim, string> = { tenang: "bg-laguna-600 text-white", peralihan: "bg-laguna-100 text-navy-700", angin: "bg-pasir text-emas-700" };
+const WARNA: Record<Musim, string> = { tenang: "bg-laguna-600 text-white", peralihan: "bg-toska-100 text-navy-700", angin: "bg-pasir text-emas-700" };
 const LABEL: Record<Musim, string> = { tenang: "Laut umumnya tenang", peralihan: "Peralihan", angin: "Angin lebih kencang di beberapa rute" };
 
 const BAWAAN: { ikon: NamaIkon; isi: string }[] = [
@@ -50,7 +50,7 @@ const ETIKA = [
 export default function HalamanPanduan() {
   return (
     <>
-      <section className="border-b border-garis bg-gading">
+      <section className="border-b border-garis bg-kabut">
         <div className={cx(wadah, "py-12 sm:py-14")}>
           <nav aria-label="Lokasi halaman" className="mb-5 text-sm text-redup">
             <Link href="/" className="hover:text-navy-700 hover:underline">
@@ -98,7 +98,7 @@ export default function HalamanPanduan() {
         </div>
       </section>
 
-      <section id="perjalanan" className="scroll-mt-24 bg-gading py-14" aria-labelledby="judul-perjalanan">
+      <section id="perjalanan" className="scroll-mt-24 bg-kabut py-14" aria-labelledby="judul-perjalanan">
         <div className={wadah}>
           <KepalaBagian eyebrow="Perjalanan" judul="Cara ke Raja Ampat" id="judul-perjalanan" />
           <ol className="mt-8 grid gap-5 md:grid-cols-3">
@@ -130,7 +130,7 @@ export default function HalamanPanduan() {
             id="judul-pin"
             lead="Setiap pengunjung Raja Ampat wajib memiliki kartu jasa lingkungan (PIN). Dananya dipakai untuk konservasi kawasan dan masyarakat setempat."
           />
-          <div className="rounded-2xl bg-laguna-100 p-6">
+          <div className="rounded-2xl bg-toska-100 p-6">
             <ul className="grid gap-3 text-[15px] leading-6 text-tinta">
               <li className="flex gap-2.5">
                 <Ikon nama="info" ukuran={18} className="mt-1 text-navy-700" />
@@ -149,13 +149,13 @@ export default function HalamanPanduan() {
         </div>
       </section>
 
-      <section id="bawaan" className="scroll-mt-24 bg-gading py-14" aria-labelledby="judul-bawaan">
+      <section id="bawaan" className="scroll-mt-24 bg-kabut py-14" aria-labelledby="judul-bawaan">
         <div className={wadah}>
           <KepalaBagian eyebrow="Barang bawaan" judul="Yang perlu dibawa" id="judul-bawaan" lead="Alat snorkeling dan pelampung sudah kami sediakan. Sisanya, siapkan ini:" />
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {BAWAAN.map((x) => (
               <li key={x.isi} className="flex gap-3 rounded-2xl bg-white p-5 text-[15px] leading-6">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-laguna-100 text-navy-700">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-toska-100 text-navy-700">
                   <Ikon nama={x.ikon} ukuran={20} />
                 </span>
                 {x.isi}

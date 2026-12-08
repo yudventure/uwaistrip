@@ -25,7 +25,7 @@ export default async function HalamanTentang() {
   const paragraf = s.tentang.split(/\n{2,}|\r\n\r\n/).map((p) => p.trim()).filter(Boolean);
   return (
     <>
-      <section className="border-b border-garis bg-gading">
+      <section className="border-b border-garis bg-kabut">
         <div className={cx(wadah, "py-12 sm:py-14")}>
           <nav aria-label="Lokasi halaman" className="mb-5 text-sm text-redup">
             <Link href="/" className="hover:text-navy-700 hover:underline">
@@ -48,13 +48,13 @@ export default async function HalamanTentang() {
           </div>
         </div>
       </section>
-      <section className="bg-gading py-14 sm:py-16" aria-labelledby="judul-nilai">
+      <section className="bg-kabut py-14 sm:py-16" aria-labelledby="judul-nilai">
         <div className={wadah}>
           <KepalaBagian eyebrow="Yang kami pegang" judul="Empat hal yang tidak kami tawar" id="judul-nilai" />
           <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {NILAI.map((n) => (
               <li key={n.judul} className="rounded-2xl bg-white p-6">
-                <span className="grid size-12 place-items-center rounded-xl bg-laguna-100 text-navy-700">
+                <span className="grid size-12 place-items-center rounded-xl bg-toska-100 text-navy-700">
                   <Ikon nama={n.ikon} ukuran={24} />
                 </span>
                 <h3 className="judul-display mt-4 text-xl text-navy-700">{n.judul}</h3>

@@ -129,7 +129,7 @@ export function FormPrivate({ paket, waNomor, dpPersen }: { paket: PaketForm[]; 
         </span>
         <h3 className="mt-4 text-2xl font-bold text-navy-700">{hasil.tersimpan ? "Permintaanmu sudah kami terima" : hasil.waUrl ? "Tinggal kirim lewat WhatsApp" : "Hampir selesai"}</h3>
         {hasil.kode && (
-          <p className="mt-3 inline-block rounded-xl bg-gading px-4 py-3 text-sm text-redup">
+          <p className="mt-3 inline-block rounded-xl bg-kabut px-4 py-3 text-sm text-redup">
             Kode permintaan
             <span className="angka mt-0.5 block text-2xl font-extrabold tracking-wider text-navy-700">{hasil.kode}</span>
           </p>
@@ -190,7 +190,7 @@ export function FormPrivate({ paket, waNomor, dpPersen }: { paket: PaketForm[]; 
                 {[...paket, { id: "", nama: "Belum tahu / rancang sendiri", durasi: "" }].map((p) => (
                   <label
                     key={p.id || "custom"}
-                    className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-garis px-3.5 py-2.5 hover:border-navy-700 has-[:checked]:border-navy-700 has-[:checked]:bg-laguna-100"
+                    className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-garis px-3.5 py-2.5 hover:border-navy-700 has-[:checked]:border-navy-700 has-[:checked]:bg-toska-100"
                   >
                     <input type="radio" name={`${id}-paket`} checked={f.paketId === p.id} onChange={() => setF({ ...f, paketId: p.id })} className="size-4 accent-navy-700" />
                     <span>
@@ -245,7 +245,7 @@ export function FormPrivate({ paket, waNomor, dpPersen }: { paket: PaketForm[]; 
                   type="button"
                   onClick={() => setF({ ...f, pax: Math.max(1, f.pax - 1) })}
                   disabled={f.pax <= 1}
-                  className="grid size-11 place-items-center rounded-[10px] border border-garis text-navy-700 hover:bg-laguna-100 disabled:opacity-40"
+                  className="grid size-11 place-items-center rounded-[10px] border border-garis text-navy-700 hover:bg-toska-100 disabled:opacity-40"
                   aria-label="Kurangi peserta"
                 >
                   <Ikon nama="minus" ukuran={18} />
@@ -256,7 +256,7 @@ export function FormPrivate({ paket, waNomor, dpPersen }: { paket: PaketForm[]; 
                 <button
                   type="button"
                   onClick={() => setF({ ...f, pax: Math.min(60, f.pax + 1) })}
-                  className="grid size-11 place-items-center rounded-[10px] border border-garis text-navy-700 hover:bg-laguna-100"
+                  className="grid size-11 place-items-center rounded-[10px] border border-garis text-navy-700 hover:bg-toska-100"
                   aria-label="Tambah peserta"
                 >
                   <Ikon nama="plus" ukuran={18} />

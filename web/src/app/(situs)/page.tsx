@@ -1,12 +1,11 @@
 import Link from "next/link";
 
-import { DESTINASI } from "@/data/contoh";
-import { Foto } from "@/components/situs/foto";
-import { cx, lencana, tombol, wadah } from "@/components/situs/gaya";
+import { cx, lencana, wadah } from "@/components/situs/gaya";
 import { Ikon, IkonWa, type NamaIkon } from "@/components/situs/ikon";
-import { KepalaBagian } from "@/components/situs/kepala-bagian";
+import { KartuFoto, namaPendek } from "@/components/situs/kartu-trip";
+import { LogoUtama } from "@/components/situs/logo";
 import { muatKatalog, muatSitus } from "@/components/situs/muat";
-import { bisaDipesan, hargaDari, jadwalTrip } from "@/components/situs/util-trip";
+import { berikutnya, bisaDipesan, hargaDari, jadwalTrip } from "@/components/situs/util-trip";
 import { atributLuar, tautanWa } from "@/components/situs/wa";
 import { durasiPendek, keadaanKursi, rupiah } from "@/lib/format";
 
@@ -14,117 +13,210 @@ export const dynamic = "force-dynamic";
 
 const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
+/** Empat pintasan berwarna di bawah hero (seperti kategori di aplikasi perjalanan). */
+const KATEGORI: { href: string; label: string; teks: string; ikon: NamaIkon; warna: string }[] = [
+  { href: "/open-trip", label: "Open Trip", teks: "Jadwal & sisa kursi", ikon: "users", warna: "bg-[#f08a3e] shadow-[0_10px_20px_-8px_#f08a3e]" },
+  { href: "/private-trip", label: "Private Trip", teks: "Kapal untukmu", ikon: "ship", warna: "bg-[#2f7fd8] shadow-[0_10px_20px_-8px_#2f7fd8]" },
+  { href: "/panduan", label: "Panduan", teks: "Musim & persiapan", ikon: "compass", warna: "bg-toska-500 shadow-[0_10px_20px_-8px_var(--color-toska-500)]" },
+  { href: "/cara-pesan", label: "Cara Pesan", teks: "DP & pelunasan", ikon: "wallet", warna: "bg-[#7c5cd6] shadow-[0_10px_20px_-8px_#7c5cd6]" },
+];
+
+function JudulBagian({ id, judul, sub, href, tautan }: { id: string; judul: string; sub?: string; href?: string; tautan?: string }) {
+  return (
+    <div className="flex items-end justify-between gap-4">
+      <div>
+        <h2 id={id} className="text-[21px] font-extrabold leading-7 tracking-[-0.01em] text-navy-900 lg:text-[30px] lg:leading-9">
+          {judul}
+        </h2>
+        {sub && <p className="mt-1 text-[14px] leading-5 text-redup lg:text-base">{sub}</p>}
+      </div>
+      {href && tautan && (
+        <Link href={href} className="inline-flex min-h-11 shrink-0 items-center gap-1 text-[14px] font-bold text-toska-700 hover:text-toska-800 lg:text-[15px]">
+          {tautan}
+          <Ikon nama="arrow" ukuran={16} />
+        </Link>
+      )}
+    </div>
+  );
+}
+
 export default async function Beranda() {
   const [s, k] = await Promise.all([muatSitus(), muatKatalog()]);
   const wa = tautanWa(s, "Halo Uwais, saya mau tanya soal trip Raja Ampat.");
   const tripById = new Map(k.trip.map((t) => [t.id, t]));
+  const populer = k.trip.map((t) => ({ trip: t, jadwal: berikutnya(jadwalTrip(t, k.jadwal)) }));
   const terdekat = k.trip
     .flatMap((t) => jadwalTrip(t, k.jadwal))
     .filter(bisaDipesan)
     .sort((a, b) => a.mulai.localeCompare(b.mulai))
     .slice(0, 6);
-  const hargaOpenTermurah = k.trip.length ? Math.min(...k.trip.map((t) => t.harga)) : null;
   const hargaPrivateTermurah = k.paket.length ? Math.min(...k.paket.map((p) => p.hargaDari)) : null;
-  const kuotaMaks = k.trip.length ? Math.max(...k.trip.map((t) => t.kuota)) : 12;
 
-  const alasan: { ikon: NamaIkon; judul: string; teks: string }[] = [
-    { ikon: "compass", judul: "Pemandu lokal", teks: "Trip dipandu orang yang tumbuh di Raja Ampat: tahu titik snorkeling terbaik, jam air surut, dan kampung yang ramah dikunjungi." },
-    { ikon: "tag", judul: "Harga jelas di awal", teks: "Yang termasuk dan tidak termasuk tertulis di setiap trip. Tidak ada biaya kejutan saat sudah di Sorong." },
-    { ikon: "calendar", judul: "Jadwal pasti", teks: "Tanggal open trip diumumkan jauh hari, lengkap dengan sisa kursi, supaya kamu bisa memesan tiket pesawat dengan tenang." },
-    { ikon: "shield", judul: "Keselamatan dulu", teks: "Pelampung untuk semua peserta, dan rute disesuaikan dengan cuaca. Kami tidak memaksakan perjalanan saat laut berombak." },
+  /* Judul hero: kata terakhir diberi warna aksen (mis. "Raja Ampat / Seutuhnya"). */
+  const kata = s.heroJudul.trim().split(/\s+/);
+  const akhir = kata.length > 1 ? kata.pop()! : "";
+
+  const alasan: { ikon: NamaIkon; judul: string; teks: string; warna: string }[] = [
+    { ikon: "compass", judul: "Pemandu lokal", teks: "Dipandu orang yang tumbuh di Raja Ampat: tahu titik snorkeling terbaik dan jam air surut.", warna: "bg-toska-100 text-toska-700" },
+    { ikon: "tag", judul: "Harga jelas di awal", teks: "Yang termasuk dan tidak termasuk tertulis di setiap trip. Tanpa biaya kejutan di Sorong.", warna: "bg-[#fdeee2] text-[#b65a17]" },
+    { ikon: "calendar", judul: "Jadwal pasti", teks: "Tanggal diumumkan jauh hari, lengkap dengan sisa kursi, supaya tiket pesawat aman dipesan.", warna: "bg-[#e6effb] text-[#2463ad]" },
+    { ikon: "shield", judul: "Keselamatan dulu", teks: "Pelampung untuk semua peserta, rute menyesuaikan cuaca. Kami tidak memaksakan laut berombak.", warna: "bg-[#efeafb] text-[#5b3fb0]" },
   ];
 
   const langkah = [
-    { judul: "Pilih trip dan tanggal", teks: "Lihat jadwal open trip atau ceritakan rencana private trip-mu." },
-    { judul: "Kirim pesanan lewat WhatsApp", teks: "Pesanmu langsung tercatat dan admin membalas dengan rincian." },
-    { judul: `Bayar DP ${s.dpPersen}%`, teks: "Kursi aman setelah uang muka diterima. Bukti bayar dikirim lewat chat." },
-    { judul: "Lunasi, lalu berangkat", teks: `Pelunasan paling lambat ${s.pelunasanHari} hari sebelum berangkat. Sampai jumpa di Sorong!` },
+    { judul: "Pilih trip & tanggal", teks: "Lihat jadwal open trip atau ceritakan rencana private trip-mu." },
+    { judul: "Kirim lewat WhatsApp", teks: "Pesananmu tercatat dan admin membalas dengan rincian." },
+    { judul: `Bayar DP ${s.dpPersen}%`, teks: "Kursi aman setelah uang muka diterima." },
+    { judul: "Lunasi & berangkat", teks: `Pelunasan paling lambat ${s.pelunasanHari} hari sebelum berangkat.` },
   ];
 
   return (
     <>
-      {/* Hero: logo utama asli, tanpa diubah */}
-      <section className="bg-white">
-        <div className={cx(wadah, "grid max-w-[1280px] items-center gap-6 pb-10 pt-6 lg:grid-cols-[minmax(0,500px)_1fr] lg:gap-14 lg:pb-14 lg:pt-8")}>
-          <img
-            src="/brand/uwais-logo-original.png"
-            alt="Logo Uwais Raja Ampat Trip"
-            width={1080}
-            height={1080}
-            fetchPriority="high"
-            className="mx-auto block h-auto w-full max-w-[300px] sm:max-w-[380px] lg:max-w-[500px]"
+      {/* ───────── Hero ───────── */}
+      <section aria-labelledby="judul-hero" className="lg:mx-auto lg:max-w-[1280px] lg:px-8 lg:pt-2">
+        <div className="relative isolate overflow-hidden bg-kabut lg:rounded-[36px]">
+          <picture>
+            <source media="(min-width: 1024px)" srcSet="/foto/piaynemo-panorama.jpg" />
+            <img
+              src="/foto/piaynemo-karst.jpg"
+              alt="Gugusan pulau karst dan laguna toska Piaynemo, Raja Ampat"
+              width={1200}
+              height={900}
+              fetchPriority="high"
+              className="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_100%] lg:object-[50%_60%]"
+            />
+          </picture>
+          <div
+            className="absolute inset-0 -z-10 bg-linear-to-b from-white from-15% via-white/80 via-50% to-white/0 to-80% lg:bg-linear-to-r lg:from-white/95 lg:from-0% lg:via-white/80 lg:via-45% lg:to-white/0 lg:to-75%"
+            aria-hidden="true"
           />
-          <div className="text-center lg:text-left">
-            <p className="eyebrow">Open Trip · Private Trip</p>
-            <h1 className="judul-display mt-3 text-[40px] leading-[46px] text-navy-700 sm:text-[56px] sm:leading-[62px] xl:text-[64px] xl:leading-[70px]">{s.heroJudul}</h1>
-            <img src="/brand/ornament-divider.svg" alt="" width={220} height={16} className="mx-auto my-5 h-4 w-[200px] lg:mx-0" />
-            <p className="mx-auto max-w-xl text-[17px] leading-7 text-redup sm:text-[19px] sm:leading-[30px] lg:mx-0">{s.heroLead}</p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
-              <Link href="/open-trip" className={tombol.utama}>
-                Lihat jadwal open trip
-              </Link>
-              <Link href="/private-trip" className={tombol.garis}>
-                Rancang private trip
-              </Link>
-            </div>
-            <ul className="mt-7 flex flex-wrap justify-center gap-x-6 gap-y-3 text-[15px] font-semibold text-tinta lg:justify-start">
-              <li className="flex items-center gap-2">
-                <Ikon nama="users" ukuran={18} className="text-laguna-600" />
-                Pemandu lokal
+          <div className="flex min-h-[620px] flex-col px-5 pb-20 pt-5 sm:px-8 lg:min-h-[580px] lg:max-w-[700px] lg:justify-center lg:px-16 lg:pb-28 lg:pt-12">
+            <p className="skrip text-[30px] leading-9 text-emas-700 lg:text-[40px] lg:leading-[48px]">Jelajahi pesona</p>
+            <h1
+              id="judul-hero"
+              className="mt-1 text-[clamp(40px,12.4vw,60px)] font-extrabold uppercase leading-[0.98] tracking-[-0.025em] text-navy-900 lg:text-[64px] xl:text-[76px]"
+            >
+              {kata.map((x, i) => (
+                <span key={i} className="block lg:inline">
+                  {x}
+                  {i < kata.length - 1 ? " " : ""}
+                </span>
+              ))}
+              {akhir && <span className="block text-toska-600">{akhir}</span>}
+            </h1>
+            <p className="mt-4 max-w-[36ch] text-[15px] leading-6 text-tinta/85 lg:max-w-[46ch] lg:text-[18px] lg:leading-7">{s.heroLead}</p>
+
+            <form action="/open-trip" method="get" role="search" className="mt-6 flex max-w-[520px] items-center gap-2 rounded-full bg-white py-1.5 pl-5 pr-1.5 shadow-melayang ring-1 ring-black/5 focus-within:ring-2 focus-within:ring-toska-500">
+              <Ikon nama="pin" ukuran={20} className="text-toska-600" />
+              <label htmlFor="cari-beranda" className="sr-only">
+                Cari trip atau pulau
+              </label>
+              <input
+                id="cari-beranda"
+                name="q"
+                type="search"
+                maxLength={60}
+                autoComplete="off"
+                placeholder="Cari Wayag, Misool, Arborek…"
+                className="min-h-12 min-w-0 flex-1 bg-transparent text-[15px] text-tinta outline-none placeholder:text-redup/80"
+              />
+              <button type="submit" className="grid size-12 shrink-0 place-items-center rounded-full bg-toska-600 text-white transition-colors hover:bg-toska-700" aria-label="Cari trip">
+                <Ikon nama="search" ukuran={22} />
+              </button>
+            </form>
+          </div>
+        </div>
+
+        {/* Kategori: lembar putih di ponsel, kartu melayang di desktop */}
+        <nav aria-label="Pintasan" className="relative z-10 -mt-9 rounded-t-[32px] bg-white px-4 pt-7 lg:mx-auto lg:-mt-16 lg:max-w-[1040px] lg:rounded-[28px] lg:p-5 lg:shadow-melayang lg:ring-1 lg:ring-black/5">
+          <ul className="grid grid-cols-4 gap-1 lg:gap-3">
+            {KATEGORI.map((c) => (
+              <li key={c.href}>
+                <Link href={c.href} className="group flex flex-col items-center gap-2.5 rounded-2xl py-1 text-center lg:flex-row lg:gap-4 lg:p-3 lg:text-left lg:hover:bg-kabut">
+                  <span className={cx("grid size-[60px] shrink-0 place-items-center rounded-full text-white transition-transform group-hover:-translate-y-0.5 lg:size-14", c.warna)}>
+                    <Ikon nama={c.ikon} ukuran={26} />
+                  </span>
+                  <span>
+                    <span className="block text-[13px] font-bold leading-4 text-navy-900 lg:text-[16px] lg:leading-5">{c.label}</span>
+                    <span className="hidden text-[13px] text-redup lg:block">{c.teks}</span>
+                  </span>
+                </Link>
               </li>
-              <li className="flex items-center gap-2">
-                <Ikon nama="tag" ukuran={18} className="text-laguna-600" />
-                Harga jelas di awal
+            ))}
+          </ul>
+        </nav>
+      </section>
+
+      {/* ───────── Trip populer ───────── */}
+      {populer.length > 0 && (
+        <section aria-labelledby="judul-populer" className="pb-4 pt-9 lg:pt-16">
+          <div className={wadah}>
+            <JudulBagian id="judul-populer" judul="Trip populer" sub="Open trip dari Sorong, berangkat bareng rombongan kecil." href="/open-trip" tautan="Lihat semua" />
+          </div>
+          <ul className={cx(wadah, "rel-kartu mt-5 flex gap-4 overflow-x-auto pb-6 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible")}>
+            {populer.map(({ trip, jadwal }) => (
+              <li key={trip.id} className="w-[68%] max-w-[300px] shrink-0 sm:w-[40%] lg:w-auto lg:max-w-none">
+                <KartuFoto trip={trip} jadwal={jadwal} />
               </li>
-              <li className="flex items-center gap-2">
-                <Ikon nama="shield" ukuran={18} className="text-laguna-600" />
-                Pasti berangkat
-              </li>
-            </ul>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* ───────── Banner private trip ───────── */}
+      <section aria-labelledby="judul-private" className={cx(wadah, "pb-10 pt-2 lg:pb-16")}>
+        <div className="relative isolate overflow-hidden rounded-[28px] bg-navy-900 text-white shadow-kartu">
+          <img src="/foto/piaynemo-panorama.jpg" alt="" width={2000} height={766} loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_center]" />
+          <div className="absolute inset-0 -z-10 bg-linear-to-r from-navy-900/95 via-navy-900/70 via-45% to-navy-900/5" aria-hidden="true" />
+          <div className="max-w-[68%] p-6 sm:max-w-[60%] lg:max-w-[560px] lg:p-12">
+            <p className="skrip text-[24px] leading-7 text-emas-300 lg:text-[32px] lg:leading-9">Private trip</p>
+            <h2 id="judul-private" className="mt-1 text-[24px] font-extrabold uppercase leading-[1.05] tracking-[-0.01em] lg:text-[42px]">
+              Kapal sendiri, <span className="text-toska-300">jadwal sendiri</span>
+            </h2>
+            <p className="mt-2 hidden text-[16px] leading-6 text-white/80 sm:block">Untuk keluarga, bulan madu, kantor, dan komunitas. Rute dan tempo diatur sesuai rombonganmu.</p>
+            {hargaPrivateTermurah != null && (
+              <p className="mt-2 text-[13px] text-white/80 lg:text-[15px]">
+                Mulai <strong className="angka text-[17px] font-extrabold text-white lg:text-[22px]">{rupiah(hargaPrivateTermurah)}</strong> /orang
+              </p>
+            )}
+            <Link href="/private-trip" className="mt-4 inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-white px-5 text-[14px] font-bold text-navy-900 transition-colors hover:bg-toska-300 lg:mt-6 lg:min-h-12 lg:px-6 lg:text-[15px]">
+              Rancang sekarang
+              <Ikon nama="arrow" ukuran={18} className="shrink-0" />
+            </Link>
           </div>
         </div>
       </section>
 
-      <img src="/brand/wave-divider.svg" alt="" width={1440} height={120} className="ombak -mb-px h-14 sm:h-20" />
-
-      {/* Jadwal terdekat */}
-      <section className="di-navy bg-navy-700 py-14 sm:py-16" aria-labelledby="judul-jadwal">
+      {/* ───────── Jadwal terdekat ───────── */}
+      <section aria-labelledby="judul-jadwal" className="bg-kabut py-10 lg:py-16">
         <div className={wadah}>
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <KepalaBagian eyebrow="Jadwal terdekat" judul="Berangkat bareng di open trip" id="judul-jadwal" gelap lead="Kursi terbatas di setiap keberangkatan. Sisa kursi di bawah diperbarui saat uang muka diterima." />
-            <Link href="/open-trip" className={cx(tombol.hantu, "shrink-0")}>
-              Semua jadwal
-              <Ikon nama="arrow" ukuran={18} />
-            </Link>
-          </div>
+          <JudulBagian id="judul-jadwal" judul="Jadwal terdekat" sub="Sisa kursi diperbarui saat uang muka diterima." href="/open-trip" tautan="Semua jadwal" />
           {terdekat.length ? (
-            <ul className="mt-9 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {terdekat.map((j) => {
+            <ul className="mt-5 grid gap-3 md:grid-cols-2 lg:mt-7 lg:grid-cols-3 lg:gap-4">
+              {terdekat.map((j, i) => {
                 const t = tripById.get(j.tripId)!;
                 const kursi = keadaanKursi(j.sisa, j.kuota);
                 const [y, m, d] = j.mulai.split("-").map(Number);
                 return (
-                  <li key={j.id} className="relative flex gap-4 rounded-2xl bg-white p-4 text-tinta shadow-sedang transition-transform hover:-translate-y-0.5">
-                    <div className="grid w-16 shrink-0 content-center rounded-xl bg-laguna-100 py-2 text-center text-navy-700">
-                      <span className="angka text-[26px] font-extrabold leading-7">{d}</span>
-                      <span className="text-[13px] font-semibold uppercase tracking-wide">{BULAN[m - 1]}</span>
-                      <span className="angka text-[11px] text-redup">{y}</span>
+                  <li key={j.id} className={cx(i >= 4 && "max-md:hidden", "relative flex items-center gap-4 rounded-[22px] bg-white p-3 pr-4 shadow-kartu ring-1 ring-black/5 transition-transform hover:-translate-y-0.5")}>
+                    <div className="grid w-[62px] shrink-0 content-center rounded-2xl bg-toska-100 py-2.5 text-center text-toska-800">
+                      <span className="angka text-[24px] font-extrabold leading-6">{d}</span>
+                      <span className="text-[12px] font-bold uppercase tracking-wide">{BULAN[m - 1]}</span>
+                      <span className="angka text-[11px] text-toska-700/80">{y}</span>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-base font-bold leading-6 text-navy-700">
+                      <h3 className="truncate text-[15px] font-extrabold leading-5 text-navy-900">
                         <Link href={`/open-trip/${t.slug}?jadwal=${j.id}`} className="bentang">
-                          {t.nama.replace(/^Open Trip /, "")}
+                          {namaPendek(t.nama)}
                         </Link>
                       </h3>
-                      <p className="mt-0.5 text-sm text-redup">
-                        {durasiPendek(t.hari, t.malam)} · dari {t.titikKumpul}
-                      </p>
-                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                      <p className="mt-0.5 text-[13px] text-redup">{durasiPendek(t.hari, t.malam)} · dari {t.titikKumpul}</p>
+                      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
                         <span className={lencana(kursi.nada)}>
                           <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
                           {kursi.label}
                         </span>
-                        <span className="angka text-[15px] font-extrabold text-navy-700">{rupiah(hargaDari(t, j))}</span>
+                        <span className="angka text-[15px] font-extrabold text-toska-700">{rupiah(hargaDari(t, j))}</span>
                       </div>
                     </div>
                   </li>
@@ -132,9 +224,9 @@ export default async function Beranda() {
               })}
             </ul>
           ) : (
-            <p className="mt-8 rounded-2xl bg-navy-900/50 px-5 py-6 text-[15px] text-di-navy">
+            <p className="mt-5 rounded-[22px] bg-white px-5 py-6 text-[15px] text-redup shadow-kartu">
               Jadwal open trip berikutnya segera diumumkan.{" "}
-              <a href={wa.href} {...atributLuar(wa.luar)} className="font-semibold text-emas-300 underline underline-offset-4">
+              <a href={wa.href} {...atributLuar(wa.luar)} className="font-semibold text-toska-700 underline underline-offset-4">
                 Tanya lewat WhatsApp
               </a>{" "}
               atau rancang private trip dengan tanggal pilihanmu.
@@ -143,161 +235,113 @@ export default async function Beranda() {
         </div>
       </section>
 
-      {/* Open vs private */}
-      <section className="bg-gading py-16 sm:py-20" aria-labelledby="judul-pilih">
+      {/* ───────── Kenapa Uwais ───────── */}
+      <section aria-labelledby="judul-alasan" className="py-10 lg:py-16">
         <div className={wadah}>
-          <KepalaBagian eyebrow="Dua cara berangkat" judul="Open trip atau private trip?" id="judul-pilih" tengah ornamen />
-          <div className="mt-10 grid gap-5 md:grid-cols-2">
-            <article className="flex flex-col rounded-2xl border border-garis bg-white p-6 shadow-kecil sm:p-8">
-              <span className={lencana("open")}>Open Trip</span>
-              <h3 className="mt-4 text-2xl font-bold text-navy-700">Satu kapal, banyak cerita.</h3>
-              <p className="mt-2 text-[15px] leading-6 text-redup">Bergabung dengan peserta lain di jadwal tetap. Cocok untuk solo traveler, pasangan, dan rombongan kecil.</p>
-              <ul className="mt-5 grid gap-2.5 text-[15px]">
-                {["Tanggal dan rute sudah ditentukan", `Rombongan maksimal ${kuotaMaks} orang`, "Biaya per orang lebih ringan", "Kamar berbagi sesama peserta"].map((x) => (
-                  <li key={x} className="flex gap-2.5">
-                    <Ikon nama="check" ukuran={18} className="mt-0.5 text-sukses" />
-                    {x}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-auto flex flex-wrap items-end justify-between gap-4 pt-7">
-                {hargaOpenTermurah != null && (
-                  <p className="text-sm text-redup">
-                    Mulai
-                    <span className="block whitespace-nowrap">
-                      <span className="angka text-[22px] font-extrabold text-navy-700">{rupiah(hargaOpenTermurah)}</span> /orang
-                    </span>
-                  </p>
-                )}
-                <Link href="/open-trip" className={tombol.utama}>
-                  Lihat jadwal
-                </Link>
+          <JudulBagian id="judul-alasan" judul="Kenapa jalan bareng Uwais" sub={s.pendukung} />
+          <ul className="mt-5 grid grid-cols-2 gap-3 lg:mt-7 lg:grid-cols-4 lg:gap-5">
+            {alasan.map((a) => (
+              <li key={a.judul} className="rounded-[22px] bg-white p-4 shadow-kartu ring-1 ring-black/5 lg:p-6">
+                <span className={cx("grid size-11 place-items-center rounded-2xl lg:size-12", a.warna)}>
+                  <Ikon nama={a.ikon} ukuran={22} />
+                </span>
+                <h3 className="mt-3 text-[15px] font-extrabold leading-5 text-navy-900 lg:mt-4 lg:text-[17px]">{a.judul}</h3>
+                <p className="mt-1.5 text-[13px] leading-5 text-redup lg:text-[15px] lg:leading-6">{a.teks}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ───────── Cara pesan ───────── */}
+      <section aria-labelledby="judul-langkah" className="pb-10 lg:pb-16">
+        <div className={wadah}>
+          <div className="rounded-[28px] bg-linear-to-br from-toska-800 via-toska-700 to-navy-900 p-5 text-white shadow-kartu lg:p-10">
+            <div className="flex items-end justify-between gap-4">
+              <div>
+                <p className="skrip text-[22px] leading-7 text-toska-300 lg:text-[28px]">Mudah saja</p>
+                <h2 id="judul-langkah" className="text-[21px] font-extrabold leading-7 lg:text-[30px] lg:leading-9">
+                  Empat langkah ke Raja Ampat
+                </h2>
               </div>
-            </article>
-            <article className="flex flex-col rounded-2xl border border-garis bg-white p-6 shadow-kecil sm:p-8">
-              <span className={lencana("private")}>Private Trip</span>
-              <h3 className="mt-4 text-2xl font-bold text-navy-700">Raja Ampat, dengan caramu.</h3>
-              <p className="mt-2 text-[15px] leading-6 text-redup">Satu kapal dan pemandu hanya untuk rombonganmu. Untuk keluarga, bulan madu, kantor, dan komunitas.</p>
-              <ul className="mt-5 grid gap-2.5 text-[15px]">
-                {["Tanggal bebas, rute disesuaikan", "Tempo santai, aman untuk anak dan orang tua", "Menu dan penginapan bisa diatur", "Penawaran tertulis sebelum membayar"].map((x) => (
-                  <li key={x} className="flex gap-2.5">
-                    <Ikon nama="check" ukuran={18} className="mt-0.5 text-sukses" />
-                    {x}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-auto flex flex-wrap items-end justify-between gap-4 pt-7">
-                {hargaPrivateTermurah != null && (
-                  <p className="text-sm text-redup">
-                    Mulai
-                    <span className="block whitespace-nowrap">
-                      <span className="angka text-[22px] font-extrabold text-navy-700">{rupiah(hargaPrivateTermurah)}</span> /orang
-                    </span>
-                  </p>
-                )}
-                <Link href="/private-trip" className={tombol.garis}>
-                  Rancang private trip
-                </Link>
-              </div>
-            </article>
+              <Link href="/cara-pesan" className="hidden min-h-11 shrink-0 items-center gap-1 text-[15px] font-bold text-toska-300 hover:text-white sm:inline-flex">
+                Rincian pembayaran
+                <Ikon nama="arrow" ukuran={16} />
+              </Link>
+            </div>
+            <ol className="nomor-langkah mt-5 grid gap-3 sm:grid-cols-2 lg:mt-8 lg:grid-cols-4 lg:gap-5">
+              {langkah.map((l) => (
+                <li key={l.judul} className="flex gap-3 rounded-[20px] bg-white/10 p-4 ring-1 ring-white/15 lg:flex-col lg:p-5">
+                  <span className="angka-langkah grid size-10 shrink-0 place-items-center rounded-full bg-white text-[16px] font-extrabold text-toska-700" aria-hidden="true" />
+                  <div>
+                    <h3 className="text-[15px] font-bold leading-5 lg:text-[17px]">{l.judul}</h3>
+                    <p className="mt-1 text-[13px] leading-5 text-white/75 lg:text-[15px] lg:leading-6">{l.teks}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <Link href="/cara-pesan" className="mt-4 inline-flex min-h-11 items-center gap-1 text-[14px] font-bold text-toska-300 sm:hidden">
+              Rincian pembayaran dan pembatalan
+              <Ikon nama="arrow" ukuran={16} />
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Kenapa Uwais */}
-      <section className="bg-white py-16 sm:py-20" aria-labelledby="judul-alasan">
-        <div className={wadah}>
-          <KepalaBagian eyebrow="Kenapa Uwais" judul="Perjalanan yang jujur sejak awal" id="judul-alasan" lead={s.pendukung} />
-          <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {alasan.map((a) => (
-              <li key={a.judul} className="rounded-2xl border border-garis p-6">
-                <span className="grid size-12 place-items-center rounded-xl bg-laguna-100 text-navy-700">
-                  <Ikon nama={a.ikon} ukuran={24} />
-                </span>
-                <h3 className="mt-4 text-[17px] font-bold text-navy-700">{a.judul}</h3>
-                <p className="mt-2 text-[15px] leading-6 text-redup">{a.teks}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* Destinasi */}
-      <section className="bg-gading py-16 sm:py-20" aria-labelledby="judul-destinasi">
-        <div className={wadah}>
-          <KepalaBagian eyebrow="Destinasi" judul="Dari puncak karst hingga dasar laut" id="judul-destinasi" lead="Empat wilayah yang paling sering kami datangi. Rute tiap trip menyesuaikan musim dan cuaca." />
-          <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {DESTINASI.map((d) => (
-              <li key={d.nama}>
-                <Foto posisi={d.posisi} bingkai="u" rasio="1 / 1" demo={s.demo} alt={`Ilustrasi ${d.nama}`} />
-                <h3 className="judul-display mt-4 text-xl text-navy-700">{d.nama}</h3>
-                <p className="mt-1.5 text-[15px] leading-6 text-redup">{d.teks}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* Cara pesan */}
-      <section className="bg-white py-16 sm:py-20" aria-labelledby="judul-langkah">
-        <div className={wadah}>
-          <KepalaBagian eyebrow="Cara pesan" judul="Empat langkah ke Raja Ampat" id="judul-langkah" tengah ornamen />
-          <ol className="nomor-langkah mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {langkah.map((l) => (
-              <li key={l.judul} className="rounded-2xl bg-gading p-6">
-                <span className="angka-langkah judul-display grid size-11 place-items-center rounded-full bg-navy-700 text-lg text-white" aria-hidden="true" />
-                <h3 className="mt-4 text-[17px] font-bold text-navy-700">{l.judul}</h3>
-                <p className="mt-2 text-[15px] leading-6 text-redup">{l.teks}</p>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-8 text-center">
-            <Link href="/cara-pesan" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-navy-700 underline decoration-emas-500 decoration-2 underline-offset-4">
-              Rincian pembayaran dan pembatalan
-              <Ikon nama="arrow" ukuran={18} />
-            </Link>
-          </p>
-        </div>
-      </section>
-
-      {/* FAQ singkat */}
+      {/* ───────── FAQ singkat ───────── */}
       {s.faq.length > 0 && (
-        <section className="bg-gading py-16 sm:py-20" aria-labelledby="judul-faq">
-          <div className={cx(wadah, "grid gap-10 lg:grid-cols-[1fr_1.4fr]")}>
-            <KepalaBagian eyebrow="Pertanyaan" judul="Yang sering ditanyakan" id="judul-faq" lead="Belum terjawab? Admin kami membalas setiap hari.">
-              <Link href="/faq" className={cx(tombol.garis, "mt-6")}>
+        <section aria-labelledby="judul-faq" className="bg-kabut py-10 lg:py-16">
+          <div className={cx(wadah, "grid gap-6 lg:grid-cols-[1fr_1.5fr] lg:gap-12")}>
+            <div>
+              <JudulBagian id="judul-faq" judul="Yang sering ditanyakan" sub="Belum terjawab? Admin kami membalas setiap hari." />
+              <Link href="/faq" className="mt-4 hidden min-h-11 items-center gap-1 text-[15px] font-bold text-toska-700 hover:text-toska-800 lg:inline-flex">
                 Semua pertanyaan
+                <Ikon nama="arrow" ukuran={16} />
               </Link>
-            </KepalaBagian>
+            </div>
             <div className="grid gap-3">
               {s.faq.slice(0, 4).map((f) => (
-                <details key={f.t} className="group rounded-2xl border border-garis bg-white">
-                  <summary className="flex min-h-14 items-center justify-between gap-4 px-5 py-4 text-left text-[16px] font-semibold text-navy-700">
+                <details key={f.t} className="group rounded-[20px] bg-white shadow-kecil ring-1 ring-black/5">
+                  <summary className="flex min-h-14 items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-bold text-navy-900 lg:text-[16px]">
                     {f.t}
-                    <Ikon nama="chevron" ukuran={20} className="putar text-emas-500 transition-transform" />
+                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-toska-100 text-toska-700">
+                      <Ikon nama="chevron" ukuran={18} className="putar transition-transform" />
+                    </span>
                   </summary>
                   <p className="px-5 pb-5 text-[15px] leading-6 text-redup">{f.j}</p>
                 </details>
               ))}
+              <Link href="/faq" className="inline-flex min-h-11 items-center gap-1 text-[14px] font-bold text-toska-700 lg:hidden">
+                Semua pertanyaan
+                <Ikon nama="arrow" ukuran={16} />
+              </Link>
             </div>
           </div>
         </section>
       )}
 
-      {/* Ajakan */}
-      <section className="di-navy bg-navy-700 py-16">
-        <div className={cx(wadah, "flex flex-col items-center text-center")}>
-          <img src="/brand/uwais-monogram-ivory.svg" alt="" width={64} height={64} className="size-16" />
-          <h2 className="judul-display mt-5 text-[30px] leading-9 text-white sm:text-[38px] sm:leading-[46px]">Raja Ampat, bersama Uwais.</h2>
-          <p className="mt-3 max-w-xl text-[17px] leading-7 text-di-navy">Ceritakan rencanamu — tanggal, jumlah peserta, dan apa yang ingin kamu lihat. Kami bantu atur sisanya.</p>
-          <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <a href={wa.href} {...atributLuar(wa.luar)} className={tombol.wa}>
-              <IkonWa ukuran={20} />
-              Chat WhatsApp
-            </a>
-            <Link href="/open-trip" className={tombol.emas}>
-              Lihat jadwal open trip
-            </Link>
+      {/* ───────── Ajakan ───────── */}
+      <section className="py-10 lg:py-16">
+        <div className={wadah}>
+          <div className="flex flex-col items-center rounded-[28px] bg-white px-5 py-8 text-center shadow-kartu ring-1 ring-black/5 lg:flex-row lg:gap-10 lg:px-12 lg:py-10 lg:text-left">
+            <LogoUtama className="h-32 w-auto lg:h-40" />
+            <div className="mt-4 flex-1 lg:mt-0">
+              <h2 className="text-[24px] font-extrabold leading-8 text-navy-900 lg:text-[32px] lg:leading-10">
+                Raja Ampat, <span className="text-toska-600">bersama Uwais.</span>
+              </h2>
+              <p className="mx-auto mt-2 max-w-xl text-[15px] leading-6 text-redup lg:mx-0 lg:text-[17px] lg:leading-7">
+                Ceritakan rencanamu — tanggal, jumlah peserta, dan apa yang ingin kamu lihat. Kami bantu atur sisanya.
+              </p>
+            </div>
+            <div className="mt-6 flex w-full flex-col gap-3 sm:w-auto sm:flex-row lg:mt-0 lg:flex-col">
+              <a href={wa.href} {...atributLuar(wa.luar)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-wa px-6 text-[15px] font-bold text-white transition-colors hover:bg-navy-900">
+                <IkonWa ukuran={20} />
+                Chat WhatsApp
+              </a>
+              <Link href="/open-trip" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-toska-100 px-6 text-[15px] font-bold text-toska-800 transition-colors hover:bg-toska-300">
+                Lihat jadwal
+              </Link>
+            </div>
           </div>
         </div>
       </section>

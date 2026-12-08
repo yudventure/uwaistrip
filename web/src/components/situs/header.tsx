@@ -4,18 +4,30 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { cx, penuh, tombol, tombolKecil, wadah } from "./gaya";
+import { cx, penuh, tombol, wadah } from "./gaya";
 import { Ikon, IkonWa } from "./ikon";
+import { LogoUtama } from "./logo";
 import { NAV } from "./nav";
 
+/**
+ * Header situs. Ponsel: menu di kiri, logo utama di tengah, tombol WhatsApp di
+ * kanan (seperti aplikasi). Desktop: logo, menu, dan tombol chat.
+ */
 export function Header({ waHref, waLuar }: { waHref: string; waLuar: boolean }) {
   const path = usePathname();
   const [buka, setBuka] = useState(false);
+  const [gulir, setGulir] = useState(false);
   const tombolMenu = useRef<HTMLButtonElement>(null);
   const kini = (href: string) => (path === href || (href !== "/" && path.startsWith(href + "/")) ? "page" : undefined);
   const luar = waLuar ? { target: "_blank", rel: "noopener" } : {};
 
   useEffect(() => setBuka(false), [path]);
+  useEffect(() => {
+    const f = () => setGulir(window.scrollY > 8);
+    f();
+    window.addEventListener("scroll", f, { passive: true });
+    return () => window.removeEventListener("scroll", f);
+  }, []);
   useEffect(() => {
     if (!buka) return;
     const k = (e: KeyboardEvent) => {
@@ -29,19 +41,30 @@ export function Header({ waHref, waLuar }: { waHref: string; waLuar: boolean }) 
   }, [buka]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-garis bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/90">
-      <div className={cx(wadah, "flex min-h-[72px] items-center justify-between gap-6")}>
-        <Link href="/" className="block shrink-0" aria-label="Uwais Raja Ampat Trip — beranda">
-          <img src="/brand/uwais-logo-horizontal.svg" alt="Uwais Raja Ampat Trip" width={145} height={44} className="h-10 w-auto sm:h-11" />
+    <header className={cx("sticky top-0 z-40 transition-[background,box-shadow] duration-200", gulir || buka ? "bg-white/95 shadow-[0_6px_20px_-14px_rgba(6,31,61,.4)] backdrop-blur" : "bg-white/80 backdrop-blur-sm")}>
+      <div className={cx(wadah, "grid min-h-[76px] grid-cols-[44px_1fr_44px] items-center gap-3 py-1.5 lg:min-h-[92px] lg:grid-cols-[auto_1fr_auto] lg:gap-8")}>
+        <button
+          ref={tombolMenu}
+          type="button"
+          className="grid size-11 place-items-center rounded-full text-navy-900 hover:bg-toska-100 lg:hidden"
+          aria-expanded={buka}
+          aria-controls="menu-ponsel"
+          aria-label={buka ? "Tutup menu" : "Buka menu"}
+          onClick={() => setBuka(!buka)}
+        >
+          <Ikon nama={buka ? "x" : "menu"} ukuran={24} />
+        </button>
+        <Link href="/" className="justify-self-center lg:justify-self-start" aria-label="Uwais Raja Ampat Trip — beranda">
+          <LogoUtama prioritas className="h-16 w-auto lg:h-[76px]" />
         </Link>
-        <nav aria-label="Menu utama" className="hidden lg:block">
-          <ul className="flex gap-6">
+        <nav aria-label="Menu utama" className="hidden justify-self-center lg:block">
+          <ul className="flex gap-1">
             {NAV.map((n) => (
               <li key={n.href}>
                 <Link
                   href={n.href}
                   aria-current={kini(n.href)}
-                  className="inline-block border-b-2 border-transparent py-2.5 text-[15px] font-semibold leading-5 text-tinta hover:text-navy-700 aria-[current=page]:border-emas-500 aria-[current=page]:text-navy-700"
+                  className="inline-flex min-h-11 items-center rounded-full px-4 text-[15px] font-semibold text-tinta transition-colors hover:bg-toska-100 hover:text-toska-700 aria-[current=page]:bg-toska-100 aria-[current=page]:text-toska-700"
                 >
                   {n.label}
                 </Link>
@@ -49,40 +72,33 @@ export function Header({ waHref, waLuar }: { waHref: string; waLuar: boolean }) 
             ))}
           </ul>
         </nav>
-        <div className="flex items-center gap-2">
-          <a href={waHref} {...luar} className={cx(tombolKecil.wa, "max-sm:hidden")}>
-            <IkonWa ukuran={18} />
-            Chat WhatsApp
-          </a>
-          <button
-            ref={tombolMenu}
-            type="button"
-            className="grid size-11 place-items-center rounded-[10px] text-navy-700 hover:bg-laguna-100 lg:hidden"
-            aria-expanded={buka}
-            aria-controls="menu-ponsel"
-            aria-label={buka ? "Tutup menu" : "Buka menu"}
-            onClick={() => setBuka(!buka)}
-          >
-            <Ikon nama={buka ? "x" : "menu"} ukuran={22} />
-          </button>
-        </div>
+        <a
+          href={waHref}
+          {...luar}
+          aria-label="Chat WhatsApp"
+          className="grid size-11 place-items-center justify-self-end rounded-full bg-toska-100 text-toska-700 hover:bg-toska-600 hover:text-white lg:inline-flex lg:size-auto lg:min-h-12 lg:gap-2 lg:bg-toska-600 lg:px-5 lg:text-[15px] lg:font-bold lg:text-white lg:hover:bg-toska-700"
+        >
+          <IkonWa ukuran={20} />
+          <span className="hidden lg:inline">Chat WhatsApp</span>
+        </a>
       </div>
-      <nav id="menu-ponsel" aria-label="Menu" hidden={!buka} className="border-t border-garis bg-white lg:hidden">
-        <ul className={cx(wadah, "py-2")}>
-          {[{ href: "/", label: "Beranda" }, ...NAV].map((n) => (
+      <nav id="menu-ponsel" aria-label="Menu" hidden={!buka} className="border-t border-garis/70 bg-white lg:hidden">
+        <ul className={cx(wadah, "grid gap-1 py-3")}>
+          {[{ href: "/", label: "Beranda" }, ...NAV, { href: "/favorit", label: "Favorit saya" }].map((n) => (
             <li key={n.href}>
               <Link
                 href={n.href}
                 aria-current={n.href === "/" ? (path === "/" ? "page" : undefined) : kini(n.href)}
-                className="flex min-h-12 items-center border-b border-garis/70 text-base font-semibold text-tinta aria-[current=page]:text-navy-700 aria-[current=page]:underline aria-[current=page]:decoration-emas-500 aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
+                className="flex min-h-12 items-center justify-between rounded-2xl px-4 text-base font-semibold text-tinta hover:bg-kabut aria-[current=page]:bg-toska-100 aria-[current=page]:text-toska-700"
               >
                 {n.label}
+                <Ikon nama="arrow" ukuran={18} className="text-redup/60" />
               </Link>
             </li>
           ))}
         </ul>
         <div className={cx(wadah, "pb-5")}>
-          <a href={waHref} {...luar} className={cx(tombol.wa, penuh)}>
+          <a href={waHref} {...luar} className={cx(tombol.wa, penuh, "rounded-full")}>
             <IkonWa ukuran={18} />
             Chat WhatsApp
           </a>

@@ -1,9 +1,25 @@
 /* Tambahan kecil untuk situs publik (di luar utilitas Tailwind). */
 
-/* Di ponsel, tombol WhatsApp melayang naik saat bilah pesan trip tampil di bawah. */
+/* Ponsel & tablet: ruang untuk bilah tab bawah. Di halaman trip, bilah pesan
+   menggantikan bilah tab supaya tombol pesan tidak tertutup. */
 @media (max-width: 1023.98px) {
-  body:has(.bilah-pesan) .fab-wa { bottom: 96px; }
+  body:has(.tab-bawah) { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  body:has(.bilah-pesan) .tab-bawah { display: none; }
+  body:has(.bilah-pesan) { padding-bottom: 0; }
 }
+
+/* Gaya aplikasi perjalanan: judul sans tebal, label kecil berupa tulisan tangan. */
+.situs-app .judul-display { font-family: var(--font-sans); font-weight: 800; letter-spacing: -0.015em; }
+.situs-app .eyebrow { font-family: var(--font-skrip); font-weight: 400; font-size: 24px; line-height: 30px; letter-spacing: 0; text-transform: none; color: var(--color-emas-700); }
+.situs-app .di-navy .eyebrow { color: var(--color-emas-300); }
+
+/* Teks skrip (aksen tulisan tangan) */
+.skrip { font-family: var(--font-skrip); font-weight: 400; letter-spacing: 0; }
+
+/* Kartu gulir mendatar dengan snap, tanpa batang gulir */
+.rel-kartu { scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.rel-kartu::-webkit-scrollbar { display: none; }
+.rel-kartu > * { scroll-snap-align: start; }
 
 /* Garis waktu itinerary */
 .garis-waktu > li { position: relative; }

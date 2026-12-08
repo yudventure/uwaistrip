@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Foto } from "@/components/situs/foto";
 import { cx, lencana, wadah } from "@/components/situs/gaya";
 import { Ikon } from "@/components/situs/ikon";
+import { namaPendek } from "@/components/situs/kartu-trip";
 import { muatKatalog, muatSitus } from "@/components/situs/muat";
 import { BilahPesan, PanelPesan, type JadwalPanel } from "@/components/situs/panel-pesan";
 import { hargaDari, jadwalTrip } from "@/components/situs/util-trip";
@@ -74,7 +75,7 @@ export default async function DetailTrip({ params, searchParams }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <section className="border-b border-garis bg-gading">
+      <section className="border-b border-garis bg-kabut">
         <div className={cx(wadah, "grid grid-cols-[minmax(0,1fr)] items-center gap-8 py-10 lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:py-14")}>
           <div>
             <nav aria-label="Lokasi halaman" className="mb-5 text-sm text-redup">
@@ -104,7 +105,7 @@ export default async function DetailTrip({ params, searchParams }: Props) {
               ))}
             </dl>
           </div>
-          <Foto src={t.foto} posisi={t.fotoPosisi} bingkai="u" rasio="4 / 3" demo={s.demo} alt={`Ilustrasi ${t.nama}`} />
+          <Foto src={t.foto} posisi={t.fotoPosisi} bingkai="u" rasio="4 / 3" demo={s.demo} alt={t.foto ? `Foto ${namaPendek(t.nama)}` : `Ilustrasi ${t.nama}`} />
         </div>
       </section>
 
@@ -118,7 +119,7 @@ export default async function DetailTrip({ params, searchParams }: Props) {
                 </h2>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {t.sorotan.map((x) => (
-                    <li key={x} className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-laguna-100 px-3.5 text-sm font-semibold text-navy-700">
+                    <li key={x} className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-toska-100 px-3.5 text-sm font-semibold text-navy-700">
                       <Ikon nama="check" ukuran={16} />
                       {x}
                     </li>
@@ -200,7 +201,7 @@ export default async function DetailTrip({ params, searchParams }: Props) {
               {panel.length ? (
                 <div className="mt-4 overflow-x-auto rounded-2xl border border-garis">
                   <table className="w-full text-left text-[14px] sm:text-[15px]">
-                    <thead className="bg-gading text-[13px] text-redup">
+                    <thead className="bg-kabut text-[13px] text-redup">
                       <tr>
                         <th scope="col" className="px-3 py-3 font-semibold sm:px-4">
                           Tanggal
@@ -237,7 +238,7 @@ export default async function DetailTrip({ params, searchParams }: Props) {
               )}
             </section>
 
-            <section className="mt-12 rounded-2xl bg-laguna-100 p-5 sm:p-6" aria-labelledby="judul-ketentuan">
+            <section className="mt-12 rounded-2xl bg-toska-100 p-5 sm:p-6" aria-labelledby="judul-ketentuan">
               <h2 id="judul-ketentuan" className="flex items-center gap-2 text-lg font-bold text-navy-700">
                 <Ikon nama="info" ukuran={20} />
                 Ketentuan singkat

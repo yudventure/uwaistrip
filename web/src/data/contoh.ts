@@ -20,8 +20,8 @@ export const TRIP_CONTOH: Trip[] = [
     kuota: 12,
     harga: 6950000,
     lencana: "Musim manta",
-    foto: "",
-    fotoPosisi: "30% center",
+    foto: "/foto/piaynemo-laguna.jpg",
+    fotoPosisi: "center 60%",
     sorotan: ["Puncak Wayag", "Piaynemo", "Telaga Bintang", "Pasir Timbul", "Snorkeling manta"],
     intro:
       "Rute klasik untuk kunjungan pertama ke Raja Ampat. Tiga malam di homestay tepi laut, dua pendakian singkat ke puncak karst untuk pemandangan gugusan pulau, dan waktu yang cukup untuk snorkeling.",

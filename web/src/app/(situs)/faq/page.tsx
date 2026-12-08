@@ -27,7 +27,7 @@ export default async function HalamanFaq() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <section className="border-b border-garis bg-gading">
+      <section className="border-b border-garis bg-kabut">
         <div className={cx(wadah, "py-12 sm:py-14")}>
           <nav aria-label="Lokasi halaman" className="mb-5 text-sm text-redup">
             <Link href="/" className="hover:text-navy-700 hover:underline">
@@ -50,7 +50,7 @@ export default async function HalamanFaq() {
                 </h2>
                 <div className="mt-5 grid gap-3">
                   {isi.map((f) => (
-                    <details key={f.t} className="rounded-2xl border border-garis bg-white open:bg-gading/50">
+                    <details key={f.t} className="rounded-2xl border border-garis bg-white open:bg-kabut/50">
                       <summary className="flex min-h-14 items-center justify-between gap-4 px-5 py-4 text-left text-[16px] font-semibold text-navy-700">
                         {f.t}
                         <Ikon nama="chevron" ukuran={20} className="putar text-emas-500 transition-transform" />
@@ -62,7 +62,7 @@ export default async function HalamanFaq() {
               </section>
             );
           })}
-          <div className="flex flex-col items-start gap-4 rounded-2xl bg-laguna-100 p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col items-start gap-4 rounded-2xl bg-toska-100 p-6 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-[17px] font-semibold text-navy-700">Masih ada pertanyaan?</p>
             <a href={wa.href} {...atributLuar(wa.luar)} className={tombol.wa}>
               <IkonWa ukuran={20} />

@@ -27,7 +27,7 @@ export default async function HalamanPrivate() {
   const [s, k] = await Promise.all([muatSitus(), muatKatalog()]);
   return (
     <>
-      <section className="border-b border-garis bg-gading">
+      <section className="border-b border-garis bg-kabut">
         <div className={cx(wadah, "grid items-center gap-8 py-10 lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:py-14")}>
           <div>
             <nav aria-label="Lokasi halaman" className="mb-5 text-sm text-redup">
@@ -51,7 +51,7 @@ export default async function HalamanPrivate() {
               </a>
             </div>
           </div>
-          <Foto posisi="55% center" bingkai="u" rasio="4 / 3" demo={s.demo} alt="Ilustrasi private trip Raja Ampat" />
+          <Foto src="/foto/piaynemo-karst.jpg" posisi="center 70%" bingkai="u" rasio="4 / 3" demo={s.demo} alt="Laguna dan pulau karst Piaynemo, Raja Ampat" />
         </div>
       </section>
 
@@ -73,7 +73,7 @@ export default async function HalamanPrivate() {
       </section>
 
       {k.paket.length > 0 && (
-        <section className="bg-gading py-14 sm:py-16" aria-labelledby="judul-paket">
+        <section className="bg-kabut py-14 sm:py-16" aria-labelledby="judul-paket">
           <div className={wadah}>
             <KepalaBagian eyebrow="Paket" judul="Titik awal untuk rencanamu" id="judul-paket" lead="Pilih yang paling mendekati, lalu sesuaikan di formulir di bawah." />
             <ul className="mt-8 grid gap-6 md:grid-cols-3">
@@ -139,7 +139,7 @@ export default async function HalamanPrivate() {
                 </thead>
                 <tbody>
                   {k.tarif.map((t, i) => (
-                    <tr key={t.id} className={cx("border-t border-garis", i % 2 === 1 && "bg-gading/60")}>
+                    <tr key={t.id} className={cx("border-t border-garis", i % 2 === 1 && "bg-kabut/60")}>
                       <th scope="row" className="px-5 py-3.5 font-semibold text-tinta">
                         {t.label}
                       </th>
@@ -153,7 +153,7 @@ export default async function HalamanPrivate() {
         </section>
       )}
 
-      <section id="rancang" className="scroll-mt-20 bg-laguna-100 py-14 sm:py-16" aria-labelledby="judul-rancang">
+      <section id="rancang" className="scroll-mt-20 bg-toska-100 py-14 sm:py-16" aria-labelledby="judul-rancang">
         <div className={cx(wadah, "grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:items-start")}>
           <div>
             <KepalaBagian eyebrow="Rancang private trip" judul="Ceritakan rencanamu" id="judul-rancang" lead="Empat langkah singkat. Permintaanmu tercatat dan admin membalas dengan penawaran lewat WhatsApp." />

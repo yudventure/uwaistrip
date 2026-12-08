@@ -34,7 +34,7 @@ export default async function HalamanCaraPesan() {
 
   return (
     <>
-      <section className="border-b border-garis bg-gading">
+      <section className="border-b border-garis bg-kabut">
         <div className={cx(wadah, "py-12 sm:py-14")}>
           <nav aria-label="Lokasi halaman" className="mb-5 text-sm text-redup">
             <Link href="/" className="hover:text-navy-700 hover:underline">
@@ -62,7 +62,7 @@ export default async function HalamanCaraPesan() {
         </div>
       </section>
 
-      <section className="bg-gading py-14" aria-labelledby="judul-bayar">
+      <section className="bg-kabut py-14" aria-labelledby="judul-bayar">
         <div className={cx(wadah, "grid gap-6 lg:grid-cols-2")}>
           <div className="rounded-2xl bg-white p-6 sm:p-8">
             <h2 id="judul-bayar" className="flex items-center gap-2.5 text-xl font-bold text-navy-700">
@@ -83,7 +83,7 @@ export default async function HalamanCaraPesan() {
             {s.rekening.length ? (
               <ul className="mt-3 grid gap-3">
                 {s.rekening.map((r) => (
-                  <li key={`${r.bank}${r.nomor}`} className="flex gap-3 rounded-xl bg-gading p-4">
+                  <li key={`${r.bank}${r.nomor}`} className="flex gap-3 rounded-xl bg-kabut p-4">
                     <Ikon nama="bank" ukuran={20} className="mt-0.5 text-navy-700" />
                     <div className="text-[15px]">
                       <p className="font-bold text-tinta">{r.bank}</p>
@@ -122,7 +122,7 @@ export default async function HalamanCaraPesan() {
             <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {kontak.map((k) => (
                 <li key={k.label} className="flex gap-3 rounded-2xl border border-garis p-5">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-laguna-100 text-navy-700">{k.ikon}</span>
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-toska-100 text-navy-700">{k.ikon}</span>
                   <div className="min-w-0">
                     <p className="text-sm text-redup">{k.label}</p>
                     {k.href ? (
@@ -137,7 +137,7 @@ export default async function HalamanCaraPesan() {
               ))}
             </ul>
           ) : null}
-          {!s.waNomor && <p className="mt-6 rounded-2xl bg-gading px-5 py-4 text-[15px] text-redup">Nomor WhatsApp resmi segera diumumkan di halaman ini.</p>}
+          {!s.waNomor && <p className="mt-6 rounded-2xl bg-kabut px-5 py-4 text-[15px] text-redup">Nomor WhatsApp resmi segera diumumkan di halaman ini.</p>}
           {s.waNomor && (
             <a href={wa.href} {...atributLuar(wa.luar)} className={cx(tombol.wa, "mt-8")}>
               <IkonWa ukuran={20} />

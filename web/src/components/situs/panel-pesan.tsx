@@ -107,7 +107,7 @@ export function PanelPesan({
         </span>
         <h2 className="mt-4 text-xl font-bold text-navy-700">{hasil.tersimpan ? "Pesananmu sudah tercatat" : hasil.waUrl ? "Tinggal kirim lewat WhatsApp" : "Hampir selesai"}</h2>
         {hasil.kode && (
-          <p className="mt-3 rounded-xl bg-gading px-4 py-3 text-sm text-redup">
+          <p className="mt-3 rounded-xl bg-kabut px-4 py-3 text-sm text-redup">
             Kode pesanan
             <span className="angka mt-0.5 block text-2xl font-extrabold tracking-wider text-navy-700">{hasil.kode}</span>
           </p>
@@ -120,7 +120,7 @@ export function PanelPesan({
           <dt className="text-redup">Perkiraan total</dt>
           <dd className="angka font-semibold">{rupiah(hasil.total)}</dd>
         </dl>
-        <p className="mt-4 rounded-xl bg-laguna-100 px-4 py-3 text-sm leading-6 text-navy-700">
+        <p className="mt-4 rounded-xl bg-toska-100 px-4 py-3 text-sm leading-6 text-navy-700">
           Kursi aman setelah DP {dpPersen}% diterima. Admin mengirim nomor rekening dan rincian lewat WhatsApp.
         </p>
         {hasil.waUrl ? (
@@ -159,7 +159,7 @@ export function PanelPesan({
                   key={x.id}
                   className={cx(
                     "flex min-h-14 items-center gap-3 rounded-xl border px-3.5 py-2.5 transition-colors",
-                    aktif ? "cursor-pointer border-garis hover:border-navy-700 has-[:checked]:border-navy-700 has-[:checked]:bg-laguna-100" : "cursor-not-allowed border-garis bg-gading opacity-70",
+                    aktif ? "cursor-pointer border-garis hover:border-navy-700 has-[:checked]:border-navy-700 has-[:checked]:bg-toska-100" : "cursor-not-allowed border-garis bg-kabut opacity-70",
                   )}
                 >
                   <input
@@ -181,7 +181,7 @@ export function PanelPesan({
             })}
           </div>
         ) : (
-          <p className="rounded-xl bg-gading px-4 py-3 text-sm text-redup">Jadwal berikutnya segera diumumkan. Tanyakan lewat WhatsApp.</p>
+          <p className="rounded-xl bg-kabut px-4 py-3 text-sm text-redup">Jadwal berikutnya segera diumumkan. Tanyakan lewat WhatsApp.</p>
         )}
       </fieldset>
 
@@ -194,7 +194,7 @@ export function PanelPesan({
             type="button"
             onClick={() => setPax(Math.max(1, paxSah - 1))}
             disabled={paxSah <= 1}
-            className="grid size-11 place-items-center rounded-[10px] border border-garis text-navy-700 hover:bg-laguna-100 disabled:opacity-40"
+            className="grid size-11 place-items-center rounded-[10px] border border-garis text-navy-700 hover:bg-toska-100 disabled:opacity-40"
             aria-label="Kurangi peserta"
           >
             <Ikon nama="minus" ukuran={18} />
@@ -206,7 +206,7 @@ export function PanelPesan({
             type="button"
             onClick={() => setPax(Math.min(maks, paxSah + 1))}
             disabled={paxSah >= maks}
-            className="grid size-11 place-items-center rounded-[10px] border border-garis text-navy-700 hover:bg-laguna-100 disabled:opacity-40"
+            className="grid size-11 place-items-center rounded-[10px] border border-garis text-navy-700 hover:bg-toska-100 disabled:opacity-40"
             aria-label="Tambah peserta"
           >
             <Ikon nama="plus" ukuran={18} />
@@ -276,7 +276,7 @@ export function PanelPesan({
         </div>
       </div>
 
-      <div className="mt-5 rounded-xl bg-gading p-4">
+      <div className="mt-5 rounded-xl bg-kabut p-4">
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-sm text-redup">
             Total {paxSah} orang

@@ -4,6 +4,7 @@ import { FabWa } from "@/components/situs/fab-wa";
 import { Footer } from "@/components/situs/footer";
 import { Header } from "@/components/situs/header";
 import { muatKatalog, muatSitus } from "@/components/situs/muat";
+import { TabBawah } from "@/components/situs/tab-bawah";
 import { tautanWa } from "@/components/situs/wa";
 import "@/components/situs/situs.css";
 
@@ -20,7 +21,7 @@ export default async function LayoutSitus({ children }: { children: React.ReactN
   const demo = s.demo || k.sumber === "contoh";
   const wa = tautanWa(s, "Halo Uwais, saya mau tanya soal trip Raja Ampat.");
   return (
-    <>
+    <div className="situs-app">
       <a href="#isi" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-navy-900 focus:px-4 focus:py-3 focus:text-white">
         Langsung ke isi
       </a>
@@ -35,6 +36,7 @@ export default async function LayoutSitus({ children }: { children: React.ReactN
       </main>
       <Footer s={s} demo={demo} />
       <FabWa href={wa.href} luar={wa.luar} />
-    </>
+      <TabBawah waHref={wa.href} waLuar={wa.luar} />
+    </div>
   );
 }

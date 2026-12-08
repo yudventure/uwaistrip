@@ -13,7 +13,7 @@ const GAYA = `
 *{box-sizing:border-box}body{margin:0;font:14px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;color:#14233a;background:#fff}
 .hal{max-width:800px;margin:0 auto;padding:40px 44px}
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;border-bottom:3px solid #ac8858;padding-bottom:18px}
-header img{height:56px}
+header img{height:84px}
 h1{font-family:Cinzel,serif;font-weight:600;color:#053264;margin:0;font-size:26px;letter-spacing:.02em}
 .kecil{color:#55637a;font-size:12px}.kanan{text-align:right}
 table{width:100%;border-collapse:collapse;margin-top:18px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #ded7c8;vertical-align:top}
@@ -38,7 +38,7 @@ function buka(judul: string, isi: string) {
   w.document.close();
 }
 
-const kepala = (judul: string, kanan: string) => `<header><div><img src="/brand/uwais-logo-horizontal.svg" alt="Uwais Raja Ampat Trip"><p class="kecil" style="margin:8px 0 0">Raja Ampat Seutuhnya.</p></div><div class="kanan"><h1>${esc(judul)}</h1>${kanan}</div></header>`;
+const kepala = (judul: string, kanan: string) => `<header><div><img src="/brand/uwais-logo-utama.png" alt="Uwais Raja Ampat Trip"><p class="kecil" style="margin:8px 0 0">Raja Ampat Seutuhnya.</p></div><div class="kanan"><h1>${esc(judul)}</h1>${kanan}</div></header>`;
 
 export function cetakInvoice(p: Pesanan, bayar: Pembayaran[], s: Pengaturan, trip?: Trip) {
   const dp = nominalDp(p);

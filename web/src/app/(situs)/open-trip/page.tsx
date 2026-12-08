@@ -14,12 +14,12 @@ export const metadata: Metadata = {
   description: "Jadwal open trip Raja Ampat dari Sorong: Wayag, Piaynemo, Selat Dampier, dan Misool. Lihat sisa kursi, harga per orang, dan pesan lewat WhatsApp.",
 };
 
-export default async function HalamanOpenTrip({ searchParams }: { searchParams: Promise<{ bulan?: string }> }) {
+export default async function HalamanOpenTrip({ searchParams }: { searchParams: Promise<{ bulan?: string; q?: string }> }) {
   const [s, k, q] = await Promise.all([muatSitus(), muatKatalog(), searchParams]);
   const butir = k.trip.map((trip) => ({ trip, jadwal: jadwalTrip(trip, k.jadwal) }));
   return (
     <>
-      <section className="border-b border-garis bg-gading">
+      <section className="border-b border-garis bg-kabut">
         <div className={cx(wadah, "py-12 sm:py-14")}>
           <nav aria-label="Lokasi halaman" className="mb-5 text-sm text-redup">
             <Link href="/" className="hover:text-navy-700 hover:underline">
@@ -37,12 +37,12 @@ export default async function HalamanOpenTrip({ searchParams }: { searchParams: 
       </section>
       <section className="bg-white py-10 sm:py-12">
         <div className={wadah}>
-          <DaftarTrip butir={butir} demo={s.demo} bulanAwal={q.bulan} />
+          <DaftarTrip butir={butir} demo={s.demo} bulanAwal={q.bulan} cariAwal={typeof q.q === "string" ? q.q : ""} />
         </div>
       </section>
       <section className="bg-white pb-16">
         <div className={cx(wadah)}>
-          <div className="flex flex-col items-start gap-5 rounded-2xl bg-laguna-100 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div className="flex flex-col items-start gap-5 rounded-2xl bg-toska-100 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
             <div>
               <h2 className="text-xl font-bold text-navy-700">Tanggalnya belum cocok?</h2>
               <p className="mt-1 text-[15px] text-redup">Private trip berangkat di tanggal pilihanmu, dengan kapal dan pemandu khusus rombonganmu.</p>

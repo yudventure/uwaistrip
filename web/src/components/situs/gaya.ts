@@ -2,10 +2,10 @@
 export const cx = (...k: (string | false | null | undefined)[]) => k.filter(Boolean).join(" ");
 
 const dasar =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border-[1.5px] font-semibold leading-tight no-underline transition-colors active:translate-y-px";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border-[1.5px] font-semibold leading-tight no-underline transition-colors active:translate-y-px";
 const WARNA = {
-  utama: "border-transparent bg-navy-700 text-white hover:bg-navy-900",
-  garis: "border-navy-700 text-navy-700 hover:bg-laguna-100",
+  utama: "border-transparent bg-toska-600 text-white hover:bg-toska-700",
+  garis: "border-toska-600 text-toska-700 hover:bg-toska-100",
   wa: "border-transparent bg-wa text-white hover:bg-navy-900",
   emas: "border-transparent bg-emas-300 text-navy-900 hover:bg-emas-500",
   hantu: "border-di-navy text-white hover:bg-navy-900",

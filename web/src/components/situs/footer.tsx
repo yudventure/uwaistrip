@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Situs } from "@/lib/tipe";
 import { cx, wadah } from "./gaya";
 import { Ikon, IkonWa } from "./ikon";
+import { LogoUtama } from "./logo";
 import { NAV } from "./nav";
 import { atributLuar, tautanWa } from "./wa";
 
@@ -27,7 +28,9 @@ export function Footer({ s, demo }: { s: Situs; demo: boolean }) {
     <footer className="di-navy bg-navy-900 text-di-navy">
       <div className={cx(wadah, "grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1.2fr]")}>
         <div>
-          <img src="/brand/uwais-wordmark-reverse.svg" alt="Uwais Raja Ampat Trip" width={220} height={75} className="h-auto w-[200px]" />
+          <span className="inline-block rounded-3xl bg-white p-3 shadow-kartu">
+            <LogoUtama className="h-28 w-auto" />
+          </span>
           <p className="judul-display mt-5 text-lg text-emas-300">{s.tagline}</p>
           <p className="mt-2 max-w-sm text-[15px] leading-6">{s.pendukung}</p>
         </div>
@@ -66,6 +69,7 @@ export function Footer({ s, demo }: { s: Situs; demo: boolean }) {
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
             {demo && <p>Versi pratinjau — harga, jadwal, dan kontak masih contoh.</p>}
+            <p>Foto Piaynemo: peter harris (CC0, Wikimedia Commons)</p>
             <Link href="/kelola" className="hover:text-white hover:underline" rel="nofollow">
               Masuk tim
             </Link>
