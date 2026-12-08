@@ -376,7 +376,7 @@ Dua templat post Instagram 1080 × 1080 (ditampilkan diperkecil): post jadwal op
 ${['J','F','M','A','M','J','J','A','S','O','N','D'].map((m, i) => { const v = [3,3,3,3,2,1,1,1,1,2,2,3][i]; return `<span><i style="height:${v * 22}px" class="v${v}"></i>${m}</span>`; }).join('')}
 </div>
 <p class="ig__body">Peluang terbaik Desember–April, saat laut tenang dan manta sering muncul di stasiun pembersihan.</p>
-<div class="ig__foot"><span class="ig__small">Raja Ampat, bersama Uwais.</span><img src="${B('Logo/uwais-monogram.svg')}" alt="" width="44" height="44"></div>
+<div class="ig__foot"><span class="ig__small">Raja Ampat Seutuhnya.</span><img src="${B('Logo/uwais-monogram.svg')}" alt="" width="44" height="44"></div>
 </div>
 </div>`, `
 .ig { box-sizing: border-box; width: 360px; height: 360px; padding: 22px; display: flex; flex-direction: column; gap: 8px; position: relative; overflow: hidden; }

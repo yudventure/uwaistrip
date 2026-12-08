@@ -37,7 +37,15 @@ Uwais Raja Ampat Trip menjual dua cara menikmati Raja Ampat: **Open Trip** (berg
 - Emoji tidak dipakai di website. Di caption Instagram dan chat WhatsApp maksimal satu per pesan.
 - Versi bahasa Inggris untuk tamu mancanegara memakai nada yang sama ("you"), bukan terjemahan mesin.
 
-**Tagline.** Utama: **Raja Ampat, bersama Uwais.** (EN: *Raja Ampat, with Uwais.*) Kampanye Open Trip: *Satu kapal, banyak cerita.* Kampanye Private Trip: *Raja Ampat, dengan caramu.*
+**Tagline.** Utama: **Raja Ampat Seutuhnya.** (EN: *All of Raja Ampat.*) Kalimat pendukung: *Dari puncak karst hingga dasar laut, bersama Uwais.* Tagline ini membaca logo: bagian atas huruf U berisi pulau karst dan laguna, bagian bawahnya manta, ikan, dan terumbu — Uwais menjanjikan Raja Ampat yang utuh, di atas dan di bawah air. Pakai keduanya sebagai judul dan subjudul beranda website, sampul presentasi, dan spanduk.
+
+| Pemakaian | Kalimat |
+| --- | --- |
+| Tagline utama | **Raja Ampat Seutuhnya.** |
+| Kalimat pendukung | Dari puncak karst hingga dasar laut, bersama Uwais. |
+| Kampanye Open Trip | Satu kapal, banyak cerita. |
+| Kampanye Private Trip | Raja Ampat, dengan caramu. |
+| Penutup chat, caption, e-voucher | Raja Ampat, bersama Uwais. |
 
 | Lakukan | Hindari |
 | --- | --- |
@@ -58,7 +66,8 @@ Uwais Raja Ampat Trip menjual dua cara menikmati Raja Ampat: **Open Trip** (berg
 
 - **Ruang kosong:** sisakan jarak minimal setinggi huruf "U" pada tulisan UWAIS (± 1/8 lebar logo utama) di keempat sisi. Untuk logo horizontal, jaraknya ¼ tinggi monogram.
 - **Ukuran minimum:** logo utama 120 px / 30 mm (di bawah itu detail ilustrasi hilang — pakai logo horizontal atau monogram). Logo horizontal 120 px lebar / 28 mm. Monogram 16 px / 8 mm.
-- **Latar:** logo utama dan logo mark hanya di atas `surface` atau `surface-ivory` (ilustrasinya punya latar putih). Di atas `navy-700`, `navy-900`, atau foto, pakai versi `-reverse` / `uwais-monogram-navy.svg`, atau letakkan logo utama di panel ivory dengan ruang kosong penuh.
+- **Latar:** logo utama dan logo mark dipakai apa adanya di atas `surface` (putih) — ilustrasinya berlatar putih. Di atas `surface-ivory`, `navy-700`, `navy-900`, atau foto, letakkan logo utama di panel `surface` dengan ruang kosong penuh, atau pakai versi `-reverse` / `uwais-monogram-navy.svg`.
+- **Beranda website & sampul presentasi:** selalu pakai logo utama asli (`uwais-logo-original.png` / `uwais-logo-primary.png`) tanpa diubah — yang boleh berganti hanya judul dan slogan di sekitarnya.
 - **Jangan:** meregangkan atau memiringkan logo; mengganti warna ilustrasi; memotong huruf U; menambah bayangan, glow, atau outline; menaruh logo utama langsung di atas foto; menyusun ulang tulisan UWAIS dan RAJA AMPAT TRIP.
 - **Produksi cetak:** logo utama saat ini berupa gambar raster 1080 px. Sebelum cetak besar (spanduk, kaos, stiker kapal) minta desainer **menggambar ulang dalam vektor** (SVG/AI/PDF) dengan warna `navy-700` dan `gold-500`. Monogram, logo horizontal, dan wordmark sudah vektor (dibangun dari huruf Cinzel) dan siap cetak.
 
