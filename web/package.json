@@ -1,0 +1,37 @@
+{
+  "name": "uwais-raja-ampat-trip",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website open trip & private trip Uwais Raja Ampat Trip, dengan dashboard admin di /kelola.",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "build:standalone": "UWAIS_STANDALONE=1 next build --webpack",
+    "start": "node server.js",
+    "package": "node scripts/package.mjs",
+    "package:archive": "node scripts/package.mjs --archive",
+    "typecheck": "tsc --noEmit",
+    "db:sql": "tsx scripts/skema-sql.ts > database/skema.sql"
+  },
+  "dependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/node": "^22.10.0",
+    "@types/nodemailer": "^6.4.17",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "mysql2": "3.26.0",
+    "next": "16.2.12",
+    "nodemailer": "^7.0.10",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "server-only": "^0.0.1",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.9.0"
+  },
+  "devDependencies": {
+    "tsx": "4.23.15"
+  }
+}

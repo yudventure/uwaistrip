@@ -1,0 +1,151 @@
+-- Skema database Uwais Raja Ampat Trip (MySQL/MariaDB).
+-- Aplikasi membuat tabel ini sendiri saat pertama terhubung. Berkas ini hanya
+-- cadangan bila ingin membuatnya lewat phpMyAdmin (menu Import).
+
+CREATE TABLE IF NOT EXISTS trip (
+  id VARCHAR(24) NOT NULL PRIMARY KEY,
+  slug VARCHAR(120) NOT NULL,
+  nama VARCHAR(160) NOT NULL,
+  ringkas VARCHAR(400) NOT NULL DEFAULT '',
+  hari TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  malam TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  titik_kumpul VARCHAR(120) NOT NULL DEFAULT 'Sorong',
+  kuota SMALLINT UNSIGNED NOT NULL DEFAULT 12,
+  harga BIGINT NOT NULL DEFAULT 0,
+  lencana VARCHAR(60) NOT NULL DEFAULT '',
+  foto VARCHAR(500) NOT NULL DEFAULT '',
+  foto_posisi VARCHAR(40) NOT NULL DEFAULT 'center',
+  sorotan TEXT NULL,
+  intro TEXT NULL,
+  itinerary MEDIUMTEXT NULL,
+  termasuk TEXT NULL,
+  tidak_termasuk TEXT NULL,
+  aktif TINYINT(1) NOT NULL DEFAULT 1,
+  urutan INT NOT NULL DEFAULT 0,
+  dibuat DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  diubah DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY trip_slug (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS keberangkatan (
+  id VARCHAR(24) NOT NULL PRIMARY KEY,
+  trip_id VARCHAR(24) NOT NULL,
+  mulai DATE NOT NULL,
+  selesai DATE NOT NULL,
+  kuota SMALLINT UNSIGNED NOT NULL DEFAULT 12,
+  harga BIGINT NULL,
+  status VARCHAR(12) NOT NULL DEFAULT 'buka',
+  catatan VARCHAR(500) NOT NULL DEFAULT '',
+  dibuat DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  diubah DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY keberangkatan_trip (trip_id),
+  KEY keberangkatan_mulai (mulai),
+  CONSTRAINT keberangkatan_trip_fk FOREIGN KEY (trip_id) REFERENCES trip (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS paket_private (
+  id VARCHAR(24) NOT NULL PRIMARY KEY,
+  nama VARCHAR(160) NOT NULL,
+  untuk VARCHAR(160) NOT NULL DEFAULT '',
+  durasi VARCHAR(80) NOT NULL DEFAULT '',
+  teks TEXT NULL,
+  poin TEXT NULL,
+  harga_dari BIGINT NOT NULL DEFAULT 0,
+  satuan VARCHAR(80) NOT NULL DEFAULT '/orang',
+  aktif TINYINT(1) NOT NULL DEFAULT 1,
+  urutan INT NOT NULL DEFAULT 0,
+  dibuat DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  diubah DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS tarif_private (
+  id VARCHAR(24) NOT NULL PRIMARY KEY,
+  label VARCHAR(60) NOT NULL,
+  min_pax SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+  max_pax SMALLINT UNSIGNED NULL,
+  harga BIGINT NULL,
+  urutan INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS pesanan (
+  id VARCHAR(24) NOT NULL PRIMARY KEY,
+  kode VARCHAR(20) NOT NULL,
+  jenis VARCHAR(10) NOT NULL DEFAULT 'open',
+  trip_id VARCHAR(24) NULL,
+  keberangkatan_id VARCHAR(24) NULL,
+  paket_id VARCHAR(24) NULL,
+  judul VARCHAR(200) NOT NULL DEFAULT '',
+  mulai DATE NULL,
+  selesai DATE NULL,
+  pax SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+  nama VARCHAR(120) NOT NULL,
+  telepon VARCHAR(40) NOT NULL DEFAULT '',
+  email VARCHAR(160) NOT NULL DEFAULT '',
+  asal VARCHAR(120) NOT NULL DEFAULT '',
+  catatan TEXT NULL,
+  catatan_internal TEXT NULL,
+  status VARCHAR(16) NOT NULL DEFAULT 'baru',
+  harga_per_orang BIGINT NULL,
+  total BIGINT NULL,
+  dp_persen TINYINT UNSIGNED NOT NULL DEFAULT 30,
+  sumber VARCHAR(16) NOT NULL DEFAULT 'website',
+  contoh TINYINT(1) NOT NULL DEFAULT 0,
+  dibuat DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  diubah DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY pesanan_kode (kode),
+  KEY pesanan_keberangkatan (keberangkatan_id),
+  KEY pesanan_status (status),
+  KEY pesanan_mulai (mulai)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS pembayaran (
+  id VARCHAR(24) NOT NULL PRIMARY KEY,
+  pesanan_id VARCHAR(24) NOT NULL,
+  tanggal DATE NOT NULL,
+  jumlah BIGINT NOT NULL,
+  jenis VARCHAR(12) NOT NULL DEFAULT 'dp',
+  metode VARCHAR(40) NOT NULL DEFAULT 'transfer',
+  catatan VARCHAR(300) NOT NULL DEFAULT '',
+  oleh VARCHAR(160) NOT NULL DEFAULT '',
+  dibuat DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY pembayaran_pesanan (pesanan_id),
+  KEY pembayaran_tanggal (tanggal),
+  CONSTRAINT pembayaran_pesanan_fk FOREIGN KEY (pesanan_id) REFERENCES pesanan (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS peserta (
+  id VARCHAR(24) NOT NULL PRIMARY KEY,
+  pesanan_id VARCHAR(24) NOT NULL,
+  nama VARCHAR(120) NOT NULL,
+  telepon VARCHAR(40) NOT NULL DEFAULT '',
+  identitas VARCHAR(60) NOT NULL DEFAULT '',
+  lahir DATE NULL,
+  kelamin CHAR(1) NOT NULL DEFAULT '',
+  catatan VARCHAR(300) NOT NULL DEFAULT '',
+  urutan INT NOT NULL DEFAULT 0,
+  KEY peserta_pesanan (pesanan_id),
+  CONSTRAINT peserta_pesanan_fk FOREIGN KEY (pesanan_id) REFERENCES pesanan (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS pengeluaran (
+  id VARCHAR(24) NOT NULL PRIMARY KEY,
+  keberangkatan_id VARCHAR(24) NULL,
+  pesanan_id VARCHAR(24) NULL,
+  tanggal DATE NOT NULL,
+  kategori VARCHAR(20) NOT NULL DEFAULT 'lainnya',
+  jumlah BIGINT NOT NULL,
+  catatan VARCHAR(300) NOT NULL DEFAULT '',
+  oleh VARCHAR(160) NOT NULL DEFAULT '',
+  dibuat DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY pengeluaran_keberangkatan (keberangkatan_id),
+  KEY pengeluaran_tanggal (tanggal)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS riwayat (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  pesanan_id VARCHAR(24) NOT NULL,
+  waktu DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  oleh VARCHAR(160) NOT NULL DEFAULT '',
+  isi VARCHAR(500) NOT NULL,
+  KEY riwayat_pesanan (pesanan_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
