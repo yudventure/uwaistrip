@@ -41,7 +41,7 @@ export function Header({ waHref, waLuar }: { waHref: string; waLuar: boolean }) 
   }, [buka]);
 
   return (
-    <header className={cx("sticky top-0 z-40 transition-[background,box-shadow] duration-200", gulir || buka ? "bg-white/95 shadow-[0_6px_20px_-14px_rgba(6,31,61,.4)] backdrop-blur" : "bg-white/80 backdrop-blur-sm")}>
+    <header className={cx("sticky top-0 z-40 transition-[background,box-shadow] duration-200", gulir || buka ? "bg-white shadow-[0_6px_20px_-14px_rgba(6,31,61,.4)]" : "bg-white")}>
       <div className={cx(wadah, "grid min-h-[76px] grid-cols-[44px_1fr_44px] items-center gap-3 py-1.5 lg:min-h-[92px] lg:grid-cols-[auto_1fr_auto] lg:gap-8")}>
         <button
           ref={tombolMenu}
