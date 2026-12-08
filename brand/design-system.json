@@ -1,0 +1,129 @@
+{
+  "v": 3,
+  "layout": "files",
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-08T13:52:38Z"
+  },
+  "title": "Uwais Raja Ampat Trip",
+  "namespace": "Uwais",
+  "libraries": [],
+  "sections": {},
+  "groups": [
+    "Logo",
+    "Grafis"
+  ],
+  "assetGroups": {
+    "Logo": {
+      "name": "Logo",
+      "tile": "l",
+      "order": [
+        "uwais-logo-primary.png",
+        "uwais-logo-mark.png",
+        "uwais-logo-horizontal.svg",
+        "uwais-logo-horizontal-reverse.svg",
+        "uwais-wordmark.svg",
+        "uwais-wordmark-reverse.svg",
+        "uwais-monogram.svg",
+        "uwais-monogram-navy.svg",
+        "uwais-monogram-ivory.svg"
+      ],
+      "files": {
+        "uwais-logo-primary.png": {
+          "name": "uwais-logo-primary.png",
+          "blob": "8e4cac73a1135331a510bc665ad76e5c",
+          "size": 597611,
+          "type": "image/png"
+        },
+        "uwais-logo-mark.png": {
+          "name": "uwais-logo-mark.png",
+          "blob": "c29ecc3a72672404d95954bbcd99644b",
+          "size": 495576,
+          "type": "image/png"
+        },
+        "uwais-logo-horizontal.svg": {
+          "name": "uwais-logo-horizontal.svg",
+          "blob": "6e227fb5014d9d1896c996d8c25b3567",
+          "size": 22425,
+          "type": "image/svg+xml"
+        },
+        "uwais-logo-horizontal-reverse.svg": {
+          "name": "uwais-logo-horizontal-reverse.svg",
+          "blob": "c3350cc633116660b5fc3973986de8af",
+          "size": 22425,
+          "type": "image/svg+xml"
+        },
+        "uwais-wordmark.svg": {
+          "name": "uwais-wordmark.svg",
+          "blob": "f8645abe79975aaebc29a22ab5abfaeb",
+          "size": 20973,
+          "type": "image/svg+xml"
+        },
+        "uwais-wordmark-reverse.svg": {
+          "name": "uwais-wordmark-reverse.svg",
+          "blob": "ace8c7c0cfd8bec6a9bd885fe0b2518c",
+          "size": 20973,
+          "type": "image/svg+xml"
+        },
+        "uwais-monogram.svg": {
+          "name": "uwais-monogram.svg",
+          "blob": "baaaa19ea8defd2d66b8d0fb82c32f62",
+          "size": 1934,
+          "type": "image/svg+xml"
+        },
+        "uwais-monogram-navy.svg": {
+          "name": "uwais-monogram-navy.svg",
+          "blob": "18c49275fd9be0e7602b1a7ecba0ab24",
+          "size": 1996,
+          "type": "image/svg+xml"
+        },
+        "uwais-monogram-ivory.svg": {
+          "name": "uwais-monogram-ivory.svg",
+          "blob": "0a7d318acc910b3f190ab95cc5e802c3",
+          "size": 1996,
+          "type": "image/svg+xml"
+        }
+      }
+    },
+    "Grafis": {
+      "name": "Grafis",
+      "tile": "m",
+      "order": [
+        "wave-divider.svg",
+        "ornament-divider.svg",
+        "uwais-scene.svg"
+      ],
+      "files": {
+        "wave-divider.svg": {
+          "name": "wave-divider.svg",
+          "blob": "5fea3160896dbb5a31f6ab459b5e6b4a",
+          "size": 378,
+          "type": "image/svg+xml"
+        },
+        "ornament-divider.svg": {
+          "name": "ornament-divider.svg",
+          "blob": "5375beac139c3b3e4ead2cf14c972e81",
+          "size": 462,
+          "type": "image/svg+xml"
+        },
+        "uwais-scene.svg": {
+          "name": "uwais-scene.svg",
+          "blob": "20126d97161ba33e61f14dc5a73d0933",
+          "size": 2867,
+          "type": "image/svg+xml"
+        }
+      }
+    }
+  },
+  "blobs": {},
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "lastChange": {
+    "by": "Claude",
+    "at": "2026-12-08T13:52:38Z",
+    "via": "Claude Code",
+    "note": "Brand identity awal dari logo: warna, tipografi, logo turunan, komponen website, aplikasi brand"
+  }
+}

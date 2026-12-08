@@ -1,0 +1,54 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Uwais Raja Ampat Trip</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--surface-ivory); color: var(--navy-700); font-family: var(--font-sans); overflow: hidden; }
+  .cover { position: relative; width: 960px; height: 288px; overflow: hidden; }
+  .art { position: absolute; top: 0; left: 480px; width: 480px; height: 288px; overflow: hidden; }
+  .art svg { display: block; width: 480px; height: 288px; }
+  .u { fill: var(--navy-700); }
+  .deep { fill: var(--navy-900); }
+  .tint { fill: var(--lagoon-600); }
+  .slab { rx: var(--radius-lg); }
+  .soft { rx: var(--radius-xl); }
+  .cut { fill: none; stroke: var(--surface-ivory); stroke-linecap: round; }
+  .w1 { fill: none; stroke: var(--gold-500); stroke-width: var(--space-3); stroke-linecap: round; }
+  .w2 { fill: none; stroke: var(--gold-300); stroke-width: var(--space-2); stroke-linecap: round; }
+  .w3 { fill: none; stroke: var(--gold-500); stroke-width: var(--space-1); stroke-linecap: round; }
+  .words { position: absolute; left: var(--space-8); bottom: var(--space-8); max-width: 440px; }
+  .name { margin: 0; font-family: var(--font-display); font-size: 72px; line-height: .95; font-weight: 600; letter-spacing: .01em; color: var(--navy-700); }
+  .tag { margin: var(--space-2) 0 0 2px; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      navy-700 "U" slab 208 wide (pillars space-16, bowl r 104) bled off the top, the largest · navy-900 slab 120×232 bled off top and right · lagoon-600 128×128 (the lagoon the U frames) — ≈33% of 960×288
+  arrangement one tall U-shaped slab with two satellites, the lagoon block low on the left, the deep slab high on the right; space-4 gutters
+  pattern     wave arcs, from the logo's double wave and the README's "gelombang ganda": three gold arcs sweep under the U and off the right edge, each cut out of the blocks by a ground-coloured stroke, like the logo's waves breaking out of its U
+  scales      pillars space-16; gutters space-4; arc strokes space-3 / space-2 / space-1; corners radius-lg (slab), radius-xl (lagoon block)
+-->
+<rect class="tint soft" x="16" y="136" width="128" height="128" rx="28"/>
+<path class="u" d="M160 -20 H224 V160 A32 32 0 0 0 288 160 V-20 H352 V160 A96 96 0 0 1 160 160 Z"/>
+<rect class="deep slab" x="368" y="-16" width="128" height="232" rx="16"/>
+<path class="cut" stroke-width="28" d="M88 214 C 196 300 360 290 500 160"/>
+<path class="w1" d="M88 214 C 196 300 360 290 500 160"/>
+<path class="cut" stroke-width="22" d="M132 250 C 236 314 384 304 500 204"/>
+<path class="w2" d="M132 250 C 236 314 384 304 500 204"/>
+<path class="cut" stroke-width="16" d="M184 276 C 276 316 404 310 500 248"/>
+<path class="w3" d="M184 276 C 276 316 404 310 500 248"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Uwais Raja<br>Ampat Trip</h1>
+<p class="tag">Raja Ampat, bersama Uwais.</p>
+</div>
+</div>
+</body>
+</html>

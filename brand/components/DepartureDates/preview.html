@@ -1,0 +1,20 @@
+<!-- @dsCard group="Trip" height=380 width=560 -->
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><title>DepartureDates — preview</title></head>
+<body>
+<div class="uw-pad">
+<ul class="uw-dates">
+<li><button class="uw-date" type="button" aria-pressed="true"><span><span class="uw-date__when">12–15 Mar 2027</span><span class="uw-date__sub">Jumat – Senin · musim manta</span></span><span class="uw-row"><span class="uw-badge uw-badge--low"><span class="uw-dot"></span>Sisa 3 kursi</span><span class="uw-date__price">Rp 6.950.000</span></span></button></li>
+<li><button class="uw-date" type="button" aria-pressed="false"><span><span class="uw-date__when">9–12 Apr 2027</span><span class="uw-date__sub">Jumat – Senin</span></span><span class="uw-row"><span class="uw-badge uw-badge--ok"><span class="uw-dot"></span>Tersedia</span><span class="uw-date__price">Rp 6.950.000</span></span></button></li>
+<li><button class="uw-date" type="button" aria-pressed="false"><span><span class="uw-date__when">14–17 Mei 2027</span><span class="uw-date__sub">Jumat – Senin · libur panjang</span></span><span class="uw-row"><span class="uw-badge uw-badge--ok"><span class="uw-dot"></span>Tersedia</span><span class="uw-date__price">Rp 7.250.000</span></span></button></li>
+<li><button class="uw-date" type="button" disabled><span><span class="uw-date__when">26 Feb – 1 Mar 2027</span><span class="uw-date__sub">Jumat – Senin</span></span><span class="uw-row"><span class="uw-badge uw-badge--full"><span class="uw-dot"></span>Penuh</span></span></button></li>
+</ul>
+<p class="uw-note" style="margin-top:var(--space-3)">Data contoh.</p>
+</div>
+<script>
+{ const btns = document.querySelectorAll('.uw-date:not(:disabled)');
+  btns.forEach(b => b.addEventListener('click', () => btns.forEach(x => x.setAttribute('aria-pressed', String(x === b))))); }
+</script>
+</body>
+</html>
