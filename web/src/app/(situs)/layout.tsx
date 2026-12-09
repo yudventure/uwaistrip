@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { Footer } from "@/components/situs/footer";
 import { Header } from "@/components/situs/header";
 import { muatKatalog, muatSitus } from "@/components/situs/muat";
-import { TabBawah } from "@/components/situs/tab-bawah";
 import { tautanWa } from "@/components/situs/wa";
 import "@/components/situs/situs.css";
 
@@ -34,7 +33,6 @@ export default async function LayoutSitus({ children }: { children: React.ReactN
         {children}
       </main>
       <Footer s={s} demo={demo} />
-      <TabBawah waHref={wa.href} waLuar={wa.luar} />
     </div>
   );
 }

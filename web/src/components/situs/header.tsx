@@ -10,8 +10,8 @@ import { LogoEmblem } from "./logo";
 import { NAV } from "./nav";
 
 /**
- * Header situs. Ponsel: menu di kiri, logo utama di tengah, tombol WhatsApp di
- * kanan (seperti aplikasi). Desktop: logo, menu, dan tombol chat.
+ * Header situs. Ponsel dan tablet: emblem U kecil di kiri, tombol menu di kanan
+ * (tombol WhatsApp ada di dalam menu). Desktop: emblem, menu, dan tombol chat.
  */
 export function Header({ waHref, waLuar }: { waHref: string; waLuar: boolean }) {
   const path = usePathname();
@@ -42,22 +42,9 @@ export function Header({ waHref, waLuar }: { waHref: string; waLuar: boolean }) 
 
   return (
     <header className={cx("sticky top-0 z-40 transition-[background,box-shadow] duration-200", gulir || buka ? "bg-white shadow-[0_6px_20px_-14px_rgba(6,31,61,.4)]" : "bg-white")}>
-      <div className={cx(wadah, "grid min-h-16 grid-cols-[44px_1fr_44px] items-center gap-3 py-1.5 lg:min-h-[84px] lg:grid-cols-[auto_1fr_auto] lg:gap-8")}>
-        <button
-          ref={tombolMenu}
-          type="button"
-          className="grid size-11 place-items-center rounded-full text-navy-900 hover:bg-toska-100 lg:hidden"
-          aria-expanded={buka}
-          aria-controls="menu-ponsel"
-          aria-label={buka ? "Tutup menu" : "Buka menu"}
-          onClick={() => setBuka(!buka)}
-        >
-          <Ikon nama={buka ? "x" : "menu"} ukuran={24} />
-        </button>
-        {/* Ponsel: tanpa logo di tengah (gaya aplikasi). Desktop: emblem U di kiri. */}
-        <span className="lg:hidden" aria-hidden="true" />
-        <Link href="/" className="hidden lg:block" aria-label="Uwais Raja Ampat Trip — beranda">
-          <LogoEmblem prioritas className="h-[60px] w-auto" />
+      <div className={cx(wadah, "flex min-h-[60px] items-center justify-between gap-3 py-1.5 lg:grid lg:min-h-[84px] lg:grid-cols-[auto_1fr_auto] lg:gap-8")}>
+        <Link href="/" aria-label="Uwais Raja Ampat Trip — beranda">
+          <LogoEmblem prioritas className="h-11 w-auto lg:h-[60px]" />
         </Link>
         <nav aria-label="Menu utama" className="hidden justify-self-center lg:block">
           <ul className="flex gap-1">
@@ -74,15 +61,21 @@ export function Header({ waHref, waLuar }: { waHref: string; waLuar: boolean }) 
             ))}
           </ul>
         </nav>
-        <a
-          href={waHref}
-          {...luar}
-          aria-label="Chat WhatsApp"
-          className="grid size-11 place-items-center justify-self-end rounded-full bg-toska-100 text-toska-700 hover:bg-toska-600 hover:text-white lg:inline-flex lg:size-auto lg:min-h-12 lg:gap-2 lg:bg-toska-600 lg:px-5 lg:text-[15px] lg:font-bold lg:text-white lg:hover:bg-toska-700"
-        >
+        <a href={waHref} {...luar} className="hidden min-h-12 items-center gap-2 justify-self-end rounded-full bg-toska-600 px-5 text-[15px] font-bold text-white hover:bg-toska-700 lg:inline-flex">
           <IkonWa ukuran={20} />
-          <span className="hidden lg:inline">Chat WhatsApp</span>
+          Chat WhatsApp
         </a>
+        <button
+          ref={tombolMenu}
+          type="button"
+          className="-mr-2.5 grid size-11 place-items-center rounded-full text-navy-900 hover:bg-toska-100 lg:hidden"
+          aria-expanded={buka}
+          aria-controls="menu-ponsel"
+          aria-label={buka ? "Tutup menu" : "Buka menu"}
+          onClick={() => setBuka(!buka)}
+        >
+          <Ikon nama={buka ? "x" : "menu"} ukuran={24} />
+        </button>
       </div>
       <nav id="menu-ponsel" aria-label="Menu" hidden={!buka} className="border-t border-garis/70 bg-white lg:hidden">
         <ul className={cx(wadah, "grid gap-1 py-3")}>
