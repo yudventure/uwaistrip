@@ -9,7 +9,7 @@ import { useData } from "../data";
 import { Bidang, Kartu, KepalaLayar, masukan, Tombol, useToast } from "../ui";
 
 /** Kunci yang boleh diubah dari layar Website (developer, pemilik, admin). */
-const KUNCI = ["waNomor", "waTampil", "email", "instagram", "tiktok", "alamat", "area", "jam", "rekening", "kebijakanBatal", "demo", "heroJudul", "heroLead", "tentang", "faq"] as const;
+const KUNCI = ["waNomor", "waTampil", "email", "instagram", "tiktok", "facebook", "youtube", "alamat", "area", "jam", "rekening", "kebijakanBatal", "demo", "heroJudul", "heroLead", "tentang", "faq"] as const;
 type Isian = Pick<Pengaturan, (typeof KUNCI)[number]>;
 const GRUP_FAQ: Faq["grup"][] = ["Umum", "Pemesanan", "Selama trip"];
 
@@ -57,7 +57,7 @@ export default function Website() {
             <Bidang label="Nomor yang ditampilkan" ket="Kosong = dibentuk otomatis.">
               <input className={masukan} value={f.waTampil} onChange={(e) => setF({ ...f, waTampil: e.target.value })} placeholder="+62 812-3456-7890" />
             </Bidang>
-            <Bidang label="Email">
+            <Bidang label="Email" ket="Kosong = rajaampat@uwaistrip.com.">
               <input type="email" className={masukan} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
             </Bidang>
             <Bidang label="Instagram" ket="Tanpa @.">
@@ -65,6 +65,12 @@ export default function Website() {
             </Bidang>
             <Bidang label="TikTok" ket="Tanpa @.">
               <input className={masukan} value={f.tiktok} onChange={(e) => setF({ ...f, tiktok: e.target.value })} />
+            </Bidang>
+            <Bidang label="Facebook" ket="Nama halaman atau tautan lengkap.">
+              <input className={masukan} value={f.facebook} onChange={(e) => setF({ ...f, facebook: e.target.value })} />
+            </Bidang>
+            <Bidang label="YouTube" ket="Nama kanal tanpa @, atau tautan lengkap.">
+              <input className={masukan} value={f.youtube} onChange={(e) => setF({ ...f, youtube: e.target.value })} />
             </Bidang>
             <Bidang label="Jam layanan">
               <input className={masukan} value={f.jam} onChange={(e) => setF({ ...f, jam: e.target.value })} />

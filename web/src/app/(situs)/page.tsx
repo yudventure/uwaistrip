@@ -1,9 +1,8 @@
 import Link from "next/link";
 
 import { cx, lencana, wadah } from "@/components/situs/gaya";
-import { Ikon, IkonWa, type NamaIkon } from "@/components/situs/ikon";
+import { Ikon, type NamaIkon } from "@/components/situs/ikon";
 import { KartuFoto, namaPendek } from "@/components/situs/kartu-trip";
-import { LogoLengkap } from "@/components/situs/logo";
 import { muatKatalog, muatSitus } from "@/components/situs/muat";
 import { berikutnya, bisaDipesan, hargaDari, jadwalMingguDepan, jadwalTrip, kapanBerangkat } from "@/components/situs/util-trip";
 import { atributLuar, tautanWa } from "@/components/situs/wa";
@@ -330,32 +329,6 @@ export default async function Beranda() {
           </div>
         </section>
       )}
-
-      {/* ───────── Ajakan ───────── */}
-      <section className="py-10 lg:py-16">
-        <div className={wadah}>
-          <div className="flex flex-col items-center rounded-[28px] bg-white px-5 py-8 text-center shadow-kartu ring-1 ring-black/5 lg:flex-row lg:gap-10 lg:px-12 lg:py-10 lg:text-left">
-            <LogoLengkap className="h-32 w-auto lg:h-40" />
-            <div className="mt-4 flex-1 lg:mt-0">
-              <h2 className="text-[24px] font-extrabold leading-8 text-navy-900 lg:text-[32px] lg:leading-10">
-                Raja Ampat, <span className="text-toska-600">bersama Uwais.</span>
-              </h2>
-              <p className="mx-auto mt-2 max-w-xl text-[15px] leading-6 text-redup lg:mx-0 lg:text-[17px] lg:leading-7">
-                Ceritakan rencanamu — tanggal, jumlah peserta, dan apa yang ingin kamu lihat. Kami bantu atur sisanya.
-              </p>
-            </div>
-            <div className="mt-6 flex w-full flex-col gap-3 sm:w-auto sm:flex-row lg:mt-0 lg:flex-col">
-              <a href={wa.href} {...atributLuar(wa.luar)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-wa px-6 text-[15px] font-bold text-white transition-colors hover:bg-navy-900">
-                <IkonWa ukuran={20} />
-                Chat WhatsApp
-              </a>
-              <Link href="/open-trip" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-toska-100 px-6 text-[15px] font-bold text-toska-800 transition-colors hover:bg-toska-300">
-                Lihat jadwal
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
     </>
   );
 }

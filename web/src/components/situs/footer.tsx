@@ -5,28 +5,23 @@ import { cx, wadah } from "./gaya";
 import { Ikon, IkonWa } from "./ikon";
 import { LogoLengkap } from "./logo";
 import { NAV } from "./nav";
+import { akunSosial } from "./sosial";
 import { atributLuar, tautanWa } from "./wa";
 
 export function Footer({ s, demo }: { s: Situs; demo: boolean }) {
   const wa = tautanWa(s);
   const tahun = new Date().getFullYear();
-  const kontak: { ikon: React.ReactNode; isi: React.ReactNode }[] = [];
-  if (s.waNomor)
-    kontak.push({ ikon: <IkonWa ukuran={18} />, isi: <a href={wa.href} {...atributLuar(wa.luar)} className="hover:text-white hover:underline">{s.waTampil}</a> });
-  if (s.email) kontak.push({ ikon: <Ikon nama="mail" ukuran={18} />, isi: <a href={`mailto:${s.email}`} className="hover:text-white hover:underline">{s.email}</a> });
-  if (s.instagram)
-    kontak.push({
-      ikon: <Ikon nama="instagram" ukuran={18} />,
-      isi: <a href={`https://instagram.com/${s.instagram}`} target="_blank" rel="noopener" className="hover:text-white hover:underline">@{s.instagram}</a>,
-    });
-  if (s.tiktok)
-    kontak.push({ ikon: <Ikon nama="camera" ukuran={18} />, isi: <a href={`https://www.tiktok.com/@${s.tiktok}`} target="_blank" rel="noopener" className="hover:text-white hover:underline">TikTok @{s.tiktok}</a> });
-  if (s.alamat || s.area) kontak.push({ ikon: <Ikon nama="pin" ukuran={18} />, isi: <span>{s.alamat || s.area}</span> });
-  if (s.jam) kontak.push({ ikon: <Ikon nama="clock" ukuran={18} />, isi: <span>{s.jam}</span> });
+  // Selama pratinjau, akun yang belum diisi tetap tampil dan mengarah ke blok kontak.
+  const sosial = akunSosial(s).filter((a) => a.href || demo);
+  const info: { ikon: React.ReactNode; isi: React.ReactNode }[] = [];
+  if (s.waNomor) info.push({ ikon: <Ikon nama="phone" ukuran={18} />, isi: <span>{s.waTampil}</span> });
+  if (s.alamat || s.area) info.push({ ikon: <Ikon nama="pin" ukuran={18} />, isi: <span>{s.alamat || s.area}</span> });
+  if (s.jam) info.push({ ikon: <Ikon nama="clock" ukuran={18} />, isi: <span>{s.jam}</span> });
+  const pil = "inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full px-5 text-[15px] font-bold transition-colors";
 
   return (
     <footer className="di-navy bg-navy-900 text-di-navy">
-      <div className={cx(wadah, "grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1.2fr]")}>
+      <div className={cx(wadah, "grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.3fr_.8fr_1.3fr]")}>
         <div>
           <LogoLengkap varian="gelap" className="h-32 w-auto" />
           <p className="judul-display mt-5 text-lg text-emas-300">{s.tagline}</p>
@@ -44,19 +39,46 @@ export function Footer({ s, demo }: { s: Situs; demo: boolean }) {
             ))}
           </ul>
         </div>
-        <div>
+        <div className="md:col-span-2 lg:col-span-1">
           <p className="text-sm font-bold uppercase tracking-[.14em] text-white">Hubungi kami</p>
-          {kontak.length ? (
-            <ul className="mt-4 grid gap-3 text-[15px]">
-              {kontak.map((k, i) => (
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row lg:max-w-xs lg:flex-col">
+            <a href={wa.href} {...atributLuar(wa.luar)} className={cx(pil, "bg-wa text-white hover:bg-white hover:text-navy-900")}>
+              <IkonWa ukuran={20} />
+              Chat WhatsApp
+            </a>
+            {s.email && (
+              <a href={`mailto:${s.email}`} className={cx(pil, "bg-white/10 text-white ring-1 ring-inset ring-white/20 hover:bg-white hover:text-navy-900")}>
+                <Ikon nama="mail" ukuran={20} />
+                {s.email}
+              </a>
+            )}
+          </div>
+          {sosial.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-3" aria-label="Media sosial">
+              {sosial.map((a) => (
+                <li key={a.kunci}>
+                  <a
+                    href={a.href || "/cara-pesan#kontak"}
+                    {...atributLuar(!!a.href)}
+                    aria-label={a.label}
+                    title={a.href ? `${a.label} ${a.tampil === a.label ? "" : a.tampil}`.trim() : a.label}
+                    className="grid size-12 place-items-center rounded-full bg-white/10 text-white ring-1 ring-inset ring-white/20 transition-colors hover:bg-emas-300 hover:text-navy-900"
+                  >
+                    <Ikon nama={a.ikon} ukuran={22} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          {info.length > 0 && (
+            <ul className="mt-5 grid gap-2.5 text-[15px]">
+              {info.map((k, i) => (
                 <li key={i} className="flex items-start gap-3">
                   <span className="mt-0.5 text-emas-300">{k.ikon}</span>
                   {k.isi}
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="mt-4 text-[15px]">Kontak resmi segera diumumkan.</p>
           )}
         </div>
       </div>

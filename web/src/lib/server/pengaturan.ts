@@ -20,9 +20,11 @@ export const PENDUKUNG = "Dari puncak karst hingga dasar laut, bersama Uwais.";
 export const BAWAAN: Pengaturan = {
   waNomor: "",
   waTampil: "",
-  email: "",
+  email: "rajaampat@uwaistrip.com",
   instagram: "",
   tiktok: "",
+  facebook: "",
+  youtube: "",
   alamat: "",
   area: "Raja Ampat, Papua Barat Daya",
   jam: "Setiap hari, 08.00–21.00 WIT",
@@ -41,6 +43,8 @@ export const BAWAAN: Pengaturan = {
 };
 
 const rapiTeks = (v: unknown, b: string, maks = 600) => (typeof v === "string" ? v.trim().slice(0, maks) : b);
+/** Nama akun media sosial (tanpa @) atau tautan lengkapnya. */
+const rapiAkun = (v: unknown) => rapiTeks(v, "", 160).replace(/^@/, "");
 const rapiAngka = (v: unknown, b: number, min: number, maks: number) => {
   const n = Math.round(Number(v));
   return Number.isFinite(n) ? Math.min(maks, Math.max(min, n)) : b;
@@ -68,9 +72,11 @@ export function rapikanPengaturan(o: Record<string, unknown>, lama: Pengaturan):
   return {
     waNomor: ada("waNomor") ? rapiTeks(o.waNomor, "", 20).replace(/\D/g, "").replace(/^0/, "62") : lama.waNomor,
     waTampil: ada("waTampil") ? rapiTeks(o.waTampil, "", 30) : lama.waTampil,
-    email: ada("email") ? rapiTeks(o.email, "", 120) : lama.email,
-    instagram: ada("instagram") ? rapiTeks(o.instagram, "", 60).replace(/^@/, "") : lama.instagram,
-    tiktok: ada("tiktok") ? rapiTeks(o.tiktok, "", 60).replace(/^@/, "") : lama.tiktok,
+    email: ada("email") ? rapiTeks(o.email, "", 120) || BAWAAN.email : lama.email,
+    instagram: ada("instagram") ? rapiAkun(o.instagram) : lama.instagram,
+    tiktok: ada("tiktok") ? rapiAkun(o.tiktok) : lama.tiktok,
+    facebook: ada("facebook") ? rapiAkun(o.facebook) : lama.facebook,
+    youtube: ada("youtube") ? rapiAkun(o.youtube) : lama.youtube,
     alamat: ada("alamat") ? rapiTeks(o.alamat, "", 240) : lama.alamat,
     area: ada("area") ? rapiTeks(o.area, lama.area, 120) : lama.area,
     jam: ada("jam") ? rapiTeks(o.jam, lama.jam, 120) : lama.jam,

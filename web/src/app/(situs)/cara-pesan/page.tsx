@@ -5,6 +5,7 @@ import { cx, tombol, wadah } from "@/components/situs/gaya";
 import { Ikon, IkonWa } from "@/components/situs/ikon";
 import { KepalaBagian } from "@/components/situs/kepala-bagian";
 import { muatSitus } from "@/components/situs/muat";
+import { akunSosial } from "@/components/situs/sosial";
 import { atributLuar, tautanWa } from "@/components/situs/wa";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +28,9 @@ export default async function HalamanCaraPesan() {
   const kontak = [
     s.waNomor && { ikon: <IkonWa ukuran={20} />, label: "WhatsApp", isi: s.waTampil, href: wa.href, luar: true },
     s.email && { ikon: <Ikon nama="mail" ukuran={20} />, label: "Email", isi: s.email, href: `mailto:${s.email}`, luar: false },
-    s.instagram && { ikon: <Ikon nama="instagram" ukuran={20} />, label: "Instagram", isi: `@${s.instagram}`, href: `https://instagram.com/${s.instagram}`, luar: true },
+    ...akunSosial(s)
+      .filter((a) => a.href)
+      .map((a) => ({ ikon: <Ikon nama={a.ikon} ukuran={20} />, label: a.label, isi: a.tampil, href: a.href, luar: true })),
     (s.alamat || s.area) && { ikon: <Ikon nama="pin" ukuran={20} />, label: "Lokasi", isi: s.alamat || s.area, href: "", luar: false },
     s.jam && { ikon: <Ikon nama="clock" ukuran={20} />, label: "Jam layanan", isi: s.jam, href: "", luar: false },
   ].filter(Boolean) as { ikon: React.ReactNode; label: string; isi: string; href: string; luar: boolean }[];

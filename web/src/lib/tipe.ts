@@ -123,6 +123,8 @@ export type Pengaturan = {
   email: string;
   instagram: string;
   tiktok: string;
+  facebook: string;
+  youtube: string;
   alamat: string;
   area: string;
   jam: string;
