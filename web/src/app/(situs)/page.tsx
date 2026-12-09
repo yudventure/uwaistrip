@@ -5,9 +5,9 @@ import { Ikon, IkonWa, type NamaIkon } from "@/components/situs/ikon";
 import { KartuFoto, namaPendek } from "@/components/situs/kartu-trip";
 import { LogoLengkap } from "@/components/situs/logo";
 import { muatKatalog, muatSitus } from "@/components/situs/muat";
-import { berikutnya, bisaDipesan, hargaDari, jadwalTrip } from "@/components/situs/util-trip";
+import { berikutnya, bisaDipesan, hargaDari, jadwalMingguDepan, jadwalTrip, kapanBerangkat } from "@/components/situs/util-trip";
 import { atributLuar, tautanWa } from "@/components/situs/wa";
-import { durasiPendek, keadaanKursi, rupiah } from "@/lib/format";
+import { durasiPendek, hariIniWit, keadaanKursi, rentangTanggal, rupiah } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -45,11 +45,15 @@ export default async function Beranda() {
   const wa = tautanWa(s, "Halo Uwais, saya mau tanya soal trip Raja Ampat.");
   const tripById = new Map(k.trip.map((t) => [t.id, t]));
   const populer = k.trip.map((t) => ({ trip: t, jadwal: berikutnya(jadwalTrip(t, k.jadwal)) }));
-  const terdekat = k.trip
-    .flatMap((t) => jadwalTrip(t, k.jadwal))
+  const semuaJadwal = k.trip.flatMap((t) => jadwalTrip(t, k.jadwal));
+  const terdekat = semuaJadwal
     .filter(bisaDipesan)
     .sort((a, b) => a.mulai.localeCompare(b.mulai))
     .slice(0, 6);
+  /* Pintasan di hero: keberangkatan terdekat mulai minggu depan (lihat jadwalMingguDepan). */
+  const hariIni = hariIniWit();
+  const jadwalHero = jadwalMingguDepan(semuaJadwal, hariIni);
+  const tripHero = jadwalHero ? tripById.get(jadwalHero.tripId) : undefined;
   const hargaPrivateTermurah = k.paket.length ? Math.min(...k.paket.map((p) => p.hargaDari)) : null;
 
   /* Judul hero: kata terakhir diberi warna aksen (mis. "Raja Ampat / Seutuhnya"). */
@@ -106,24 +110,31 @@ export default async function Beranda() {
             </h1>
             <p className="mt-4 max-w-[36ch] text-[15px] leading-6 text-tinta/85 lg:max-w-[46ch] lg:text-[18px] lg:leading-7">{s.heroLead}</p>
 
-            <form action="/open-trip" method="get" role="search" className="mt-6 flex max-w-[520px] items-center gap-2 rounded-full bg-white py-1.5 pl-5 pr-1.5 shadow-melayang ring-1 ring-black/5 focus-within:ring-2 focus-within:ring-toska-500">
-              <Ikon nama="pin" ukuran={20} className="text-toska-600" />
-              <label htmlFor="cari-beranda" className="sr-only">
-                Cari trip atau pulau
-              </label>
-              <input
-                id="cari-beranda"
-                name="q"
-                type="search"
-                maxLength={60}
-                autoComplete="off"
-                placeholder="Cari Wayag, Misool, Arborek…"
-                className="min-h-12 min-w-0 flex-1 bg-transparent text-[15px] text-tinta outline-none placeholder:text-redup/80"
-              />
-              <button type="submit" className="grid size-12 shrink-0 place-items-center rounded-full bg-toska-600 text-white transition-colors hover:bg-toska-700" aria-label="Cari trip">
-                <Ikon nama="search" ukuran={22} />
-              </button>
-            </form>
+            <Link
+              href={jadwalHero && tripHero ? `/open-trip/${tripHero.slug}?jadwal=${jadwalHero.id}` : "/open-trip"}
+              className="group mt-6 flex max-w-[520px] items-center gap-3 rounded-full bg-white py-1.5 pl-5 pr-1.5 shadow-melayang ring-1 ring-black/5 transition-shadow hover:ring-toska-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-toska-500"
+            >
+              <Ikon nama="calendar" ukuran={20} className="shrink-0 text-toska-600" />
+              <span className="min-w-0 flex-1 py-1">
+                {jadwalHero && tripHero ? (
+                  <>
+                    <span className="block truncate text-[12px] font-bold leading-4 text-toska-700">Open trip {kapanBerangkat(jadwalHero.mulai, hariIni)}</span>
+                    <span className="block truncate text-[15px] font-bold leading-5 text-navy-900">
+                      {rentangTanggal(jadwalHero.mulai, jadwalHero.selesai).replace(` ${hariIni.slice(0, 4)}`, "")}
+                      <span className="font-medium text-redup"> · {namaPendek(tripHero.nama)}</span>
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="block truncate text-[12px] font-bold leading-4 text-toska-700">Jadwal open trip</span>
+                    <span className="block truncate text-[15px] font-bold leading-5 text-navy-900">Segera diumumkan · lihat semua trip</span>
+                  </>
+                )}
+              </span>
+              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-toska-600 text-white transition-colors group-hover:bg-toska-700" aria-hidden="true">
+                <Ikon nama="arrow" ukuran={22} />
+              </span>
+            </Link>
           </div>
         </div>
 
