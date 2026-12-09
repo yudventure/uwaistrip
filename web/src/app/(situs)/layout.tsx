@@ -25,7 +25,7 @@ export default async function LayoutSitus({ children }: { children: React.ReactN
         Langsung ke isi
       </a>
       {demo && (
-        <div role="note" className="bg-navy-900 px-4 py-2 text-center text-[13px] font-medium leading-5 text-white">
+        <div role="note" className="pita-pratinjau bg-navy-900 px-4 py-2 text-center text-[13px] font-medium leading-5 text-white">
           Pratinjau: harga, jadwal, kontak, dan foto di website ini masih contoh.
         </div>
       )}

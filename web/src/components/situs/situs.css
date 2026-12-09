@@ -34,3 +34,80 @@
 
 /* Gulir mendatar tanpa batang gulir yang mencolok */
 .gulir-x { scrollbar-width: thin; }
+
+/* ───────── Hero beranda ─────────
+   Susunan seperti hero Kalma: teks dan bilah jadwal di kiri, mozaik foto di kanan,
+   ombak di dasar yang menyambung ke pita pintasan berwarna navy. */
+.hero { position: relative; overflow: hidden; background: #fff; padding: 20px 0 112px; }
+.hero__isi { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "teks" "mozaik" "bilah"; gap: 24px; align-items: center; }
+.hero__isi > * { min-width: 0; }
+.hero__teks { grid-area: teks; position: relative; z-index: 1; }
+.hero__judul { font-size: clamp(40px, 12.4vw, 60px); line-height: 0.98; letter-spacing: -0.025em; }
+
+.mozaik { grid-area: mozaik; position: relative; isolation: isolate; display: grid; grid-template-columns: 1.15fr 1fr 1.1fr; grid-template-rows: repeat(3, 92px); gap: 10px; width: 100%; max-width: 560px; margin: 6px auto 0; }
+.mozaik__ubin { position: relative; overflow: hidden; border-radius: 18px; background: var(--color-kabut); box-shadow: var(--shadow-kartu); }
+.mozaik__ubin img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mozaik .m1 { grid-column: 1; grid-row: 1 / 4; margin: 20px 0; }
+.mozaik .m2 { grid-column: 2; grid-row: 1 / 3; margin-top: -10px; }
+.mozaik .m3 { grid-column: 2; grid-row: 3; }
+.mozaik .m4 { grid-column: 3; grid-row: 2 / 4; margin-top: -40px; }
+.mozaik__noda { position: absolute; left: -6%; top: -5%; width: 70%; height: 76%; z-index: -1; background: var(--color-emas-100); border-radius: 48% 52% 44% 56% / 56% 44% 56% 44%; }
+
+/* Bilah jadwal: keberangkatan open trip terdekat (padanan bilah pesan di hero Kalma). Seluruh kartu satu tautan. */
+.bilah-trip { grid-area: bilah; position: relative; z-index: 2; align-self: start; display: block; background: #fff; border: 1px solid var(--color-garis); border-radius: 24px; padding: 14px 12px 12px; box-shadow: var(--shadow-kartu); transition: border-color .15s; }
+.bilah-trip:hover { border-color: var(--color-toska-500); }
+.bilah-trip:focus-visible { outline: 2px solid var(--color-toska-500); outline-offset: 3px; }
+.bilah-trip__baris { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "tgl harga" "trip trip"; gap: 10px 6px; }
+.bilah-trip__f { display: grid; gap: 2px; min-width: 0; padding: 0 10px; }
+.bilah-trip__f--tgl { grid-area: tgl; }
+.bilah-trip__f--trip { grid-area: trip; }
+.bilah-trip__f--harga { grid-area: harga; }
+.bilah-trip__label { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--color-redup); }
+.bilah-trip__label svg { color: var(--color-toska-600); }
+.bilah-trip__nilai { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; line-height: 24px; font-weight: 800; color: var(--color-navy-900); }
+.bilah-trip__kaki { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.bilah-trip__catatan { margin: 0 10px; font-size: 13px; line-height: 20px; color: var(--color-redup); }
+.bilah-trip__aksi { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--color-toska-600); color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; transition: background-color .15s; }
+.bilah-trip:hover .bilah-trip__aksi { background: var(--color-toska-700); }
+
+/* Ombak di dasar hero dan perahu yang berlayar di atasnya (posisi perahu diatur pantai.tsx) */
+.pantai { position: absolute; left: 0; right: 0; bottom: -1px; height: 90px; z-index: 0; pointer-events: none; }
+.pantai__ombak { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.perahu { position: absolute; left: 0; top: 0; overflow: visible; transform-origin: 50% 82%; visibility: hidden; will-change: transform; }
+.perahu.is-tampil { visibility: visible; }
+.perahu__badan { transform-box: fill-box; transform-origin: 50% 100%; animation: perahu-ayun 2.4s ease-in-out infinite alternate; }
+.perahu.is-diam .perahu__badan { animation-play-state: paused; }
+@keyframes perahu-ayun { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg) translateY(-0.8px); } }
+@media (prefers-reduced-motion: reduce) { .perahu__badan { animation: none; } }
+
+@media (min-width: 641px) {
+  .hero { padding-top: 28px; }
+  .mozaik { grid-template-rows: 120px 110px 120px; gap: 14px; }
+  .mozaik__ubin { border-radius: 26px; }
+  .bilah-trip__baris { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "tgl trip harga"; gap: 6px; }
+  .bilah-trip__f { padding: 2px 14px; }
+  .bilah-trip__f + .bilah-trip__f { border-left: 1px solid var(--color-garis); }
+  .bilah-trip__kaki { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; }
+  .bilah-trip__catatan { margin: 0 0 0 14px; }
+}
+
+@media (min-width: 1024px) {
+  .hero { padding: 40px 0 128px; }
+  .hero__isi { grid-template-columns: 1fr 1.05fr; grid-template-areas: "teks mozaik" "bilah mozaik"; gap: 26px 56px; }
+  .hero__teks { align-self: end; }
+  .hero__judul { font-size: clamp(54px, 6vw, 72px); }
+  .mozaik { grid-template-rows: 150px 140px 150px; max-width: none; margin: 0; }
+
+  /* Layar pertama: hero, ombak, dan pita pintasan mengisi tinggi layar, berapa pun ukurannya. */
+  .lipatan { display: flex; flex-direction: column; min-height: calc(100vh - var(--tinggi-kepala, 84px)); min-height: calc(100svh - var(--tinggi-kepala, 84px)); }
+  .lipatan .hero { flex: 1; display: flex; align-items: center; }
+  .lipatan .mozaik { grid-template-rows: repeat(3, clamp(112px, calc((100vh - var(--tinggi-kepala, 84px) - 322px) / 3), 190px)); grid-template-rows: repeat(3, clamp(112px, calc((100svh - var(--tinggi-kepala, 84px) - 322px) / 3), 190px)); }
+  /* Selama pita pratinjau masih tampil di atas kepala situs, tingginya ikut dihitung. */
+  .situs-app:has(.pita-pratinjau) .lipatan { --tinggi-kepala: 120px; }
+}
+/* Laptop pendek (mis. 1366×768): dirapatkan supaya layar pertama tetap berakhir di pita pintasan. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .hero { padding: 22px 0 108px; }
+  .hero__isi { row-gap: 20px; }
+  .hero__judul { font-size: clamp(48px, 4.6vw, 60px); }
+}
