@@ -4,8 +4,8 @@ import Link from "next/link";
 import { DaftarTrip } from "@/components/situs/daftar-trip";
 import { cx, tombol, wadah } from "@/components/situs/gaya";
 import { Ikon, type NamaIkon } from "@/components/situs/ikon";
-import { KepalaBagian } from "@/components/situs/kepala-bagian";
 import { muatKatalog, muatSitus } from "@/components/situs/muat";
+import { FOTO_SPANDUK, Spanduk } from "@/components/situs/spanduk";
 import { jadwalTrip, satuHari } from "@/components/situs/util-trip";
 import { rupiah } from "@/lib/format";
 import type { Trip } from "@/lib/tipe";
@@ -58,34 +58,24 @@ export default async function HalamanOpenTrip({ searchParams }: { searchParams: 
   ];
   return (
     <>
-      <section className="border-b border-garis bg-kabut">
-        <div className={cx(wadah, "py-9 sm:py-12")}>
-          <nav aria-label="Lokasi halaman" className="mb-5 text-sm text-redup">
-            <Link href="/" className="hover:text-navy-700 hover:underline">
-              Beranda
-            </Link>{" "}
-            / <span className="text-tinta">Open Trip</span>
-          </nav>
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-7 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-end lg:gap-12">
-            <KepalaBagian
-              tingkat="h1"
-              eyebrow="Open Trip"
-              judul="Open trip Raja Ampat dari Sorong"
-              lead="Gabung rombongan di tanggal yang sudah ada, bayar per orang. Pilih pulang hari atau bermalam."
-            />
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-              <PintasJenis href="#one-day" ikon="sun" judul="One Day Trip" sub={`Pulang hari · ${sehari.length} pilihan`} trip={sehari} />
-              <PintasJenis
-                href="#bermalam"
-                ikon="moon"
-                judul="Trip Bermalam"
-                sub={`${hariBermalam.length ? `${Math.min(...hariBermalam)} sampai ${Math.max(...hariBermalam)} hari` : "Menginap"} · ${bermalam.length} pilihan`}
-                trip={bermalam}
-              />
-            </div>
-          </div>
+      <Spanduk
+        jejak={[{ label: "Open Trip" }]}
+        eyebrow="Open Trip"
+        judul="Open trip Raja Ampat dari Sorong"
+        lead="Gabung rombongan di tanggal yang sudah ada, bayar per orang. Pilih pulang hari atau bermalam."
+        {...FOTO_SPANDUK.openTrip}
+      >
+        <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          <PintasJenis href="#one-day" ikon="sun" judul="One Day Trip" sub={`Pulang hari · ${sehari.length} pilihan`} trip={sehari} />
+          <PintasJenis
+            href="#bermalam"
+            ikon="moon"
+            judul="Trip Bermalam"
+            sub={`${hariBermalam.length ? `${Math.min(...hariBermalam)} sampai ${Math.max(...hariBermalam)} hari` : "Menginap"} · ${bermalam.length} pilihan`}
+            trip={bermalam}
+          />
         </div>
-      </section>
+      </Spanduk>
 
       <section className="bg-white py-8 sm:py-10">
         <div className={wadah}>

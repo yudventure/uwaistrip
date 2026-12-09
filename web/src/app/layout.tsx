@@ -25,7 +25,9 @@ export const viewport: Viewport = { themeColor: "#053264", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id">
+    /* data-scroll-behavior: Next mematikan gulir halus sesaat ketika berpindah halaman, supaya
+       halaman baru selalu mulai dari paling atas (tanpa ini berhenti di bawah kepala situs). */
+    <html lang="id" data-scroll-behavior="smooth">
       <body>{children}</body>
     </html>
   );

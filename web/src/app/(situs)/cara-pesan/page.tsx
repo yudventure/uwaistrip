@@ -5,6 +5,7 @@ import { cx, tombol, wadah } from "@/components/situs/gaya";
 import { Ikon, IkonWa } from "@/components/situs/ikon";
 import { KepalaBagian } from "@/components/situs/kepala-bagian";
 import { muatSitus } from "@/components/situs/muat";
+import { FOTO_SPANDUK, Spanduk } from "@/components/situs/spanduk";
 import { akunSosial } from "@/components/situs/sosial";
 import { atributLuar, tautanWa } from "@/components/situs/wa";
 
@@ -37,17 +38,7 @@ export default async function HalamanCaraPesan() {
 
   return (
     <>
-      <section className="border-b border-garis bg-kabut">
-        <div className={cx(wadah, "py-12 sm:py-14")}>
-          <nav aria-label="Lokasi halaman" className="mb-5 text-sm text-redup">
-            <Link href="/" className="hover:text-navy-700 hover:underline">
-              Beranda
-            </Link>{" "}
-            / <span className="text-tinta">Cara Pesan</span>
-          </nav>
-          <KepalaBagian tingkat="h1" eyebrow="Cara pesan" judul="Pesan dalam lima langkah" lead="Semua lewat WhatsApp, dengan kode pesanan yang tercatat. Tidak ada pembayaran sebelum kamu menerima rincian dari admin." />
-        </div>
-      </section>
+      <Spanduk jejak={[{ label: "Cara Pesan" }]} eyebrow="Cara pesan" judul="Pesan dalam lima langkah" lead="Semua lewat WhatsApp, dengan kode pesanan yang tercatat. Tidak ada pembayaran sebelum kamu menerima rincian dari admin." {...FOTO_SPANDUK.caraPesan} />
 
       <section className="bg-white py-14" aria-label="Langkah pemesanan">
         <div className={cx(wadah, "max-w-[880px]")}>

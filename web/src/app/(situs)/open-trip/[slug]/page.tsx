@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { Foto } from "@/components/situs/foto";
 import { cx, lencana, wadah } from "@/components/situs/gaya";
 import { Ikon } from "@/components/situs/ikon";
 import { KartuFoto, namaPendek } from "@/components/situs/kartu-trip";
 import { muatKatalog, muatSitus } from "@/components/situs/muat";
 import { BilahPesan, PanelPesan, type JadwalPanel } from "@/components/situs/panel-pesan";
+import { Spanduk } from "@/components/situs/spanduk";
 import { berikutnya, durasiLencana, hargaDari, jadwalTrip, keadaanJadwal, satuHari, teksJoin } from "@/components/situs/util-trip";
 import { durasiPanjang, durasiPendek, rentangHari, rentangTanggal, rupiah } from "@/lib/format";
 
@@ -109,74 +109,66 @@ export default async function DetailTrip({ params, searchParams }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <section className="border-b border-garis bg-kabut">
-        <div className={cx(wadah, "grid grid-cols-[minmax(0,1fr)] items-center gap-8 py-9 lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:py-14")}>
-          <div>
-            <nav aria-label="Lokasi halaman" className="mb-5 text-sm text-redup">
-              <Link href="/" className="hover:text-navy-700 hover:underline">
-                Beranda
-              </Link>{" "}
-              /{" "}
-              <Link href="/open-trip" className="hover:text-navy-700 hover:underline">
-                Open Trip
-              </Link>{" "}
-              /{" "}
-              <Link href={sehari ? "/open-trip#one-day" : "/open-trip#bermalam"} className="hover:text-navy-700 hover:underline">
-                {sehari ? "One Day Trip" : "Bermalam"}
-              </Link>
-            </nav>
-            <div className="flex flex-wrap gap-1.5">
-              <span className={lencana("open")}>
-                <Ikon nama={sehari ? "sun" : "moon"} ukuran={13} />
-                {sehari ? "One Day Trip" : `Open Trip · ${durasiLencana(t)}`}
-              </span>
-              {t.lencana && <span className={lencana("emas")}>{t.lencana}</span>}
-            </div>
-            <h1 className="judul-display mt-4 text-[32px] leading-[38px] text-navy-700 sm:text-[42px] sm:leading-[48px]">{t.nama}</h1>
-            <p className="mt-4 max-w-xl text-[17px] leading-7 text-redup">{t.ringkas}</p>
-            {t.sorotan.length > 0 && (
-              <ul className="mt-5 flex flex-wrap gap-2" aria-label="Sorotan">
-                {t.sorotan.map((x) => (
-                  <li key={x} className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-white px-3 text-[13.5px] font-semibold text-navy-700 ring-1 ring-garis">
-                    <Ikon nama="check" ukuran={14} className="text-toska-600" />
-                    {x}
-                  </li>
-                ))}
-              </ul>
-            )}
-            <dl className="mt-6 grid gap-2.5 min-[480px]:grid-cols-2 min-[480px]:gap-3 sm:max-w-xl">
-              {fakta.map((x) => (
-                <div key={x.label} className="flex gap-3 rounded-xl bg-white p-3.5">
-                  <Ikon nama={x.ikon} ukuran={20} className="mt-0.5 text-laguna-600" />
-                  <div className="min-w-0">
-                    <dt className="text-[13px] text-redup">{x.label}</dt>
-                    <dd className="angka text-[15px] font-semibold leading-5 text-tinta">{x.isi}</dd>
-                  </div>
+      <Spanduk
+        tumpuk
+        jejak={[{ href: "/open-trip", label: "Open Trip" }, { href: sehari ? "/open-trip#one-day" : "/open-trip#bermalam", label: sehari ? "One Day Trip" : "Bermalam" }]}
+        atas={
+          <>
+            <span className={lencana("open")}>
+              <Ikon nama={sehari ? "sun" : "moon"} ukuran={13} />
+              {sehari ? "One Day Trip" : `Open Trip · ${durasiLencana(t)}`}
+            </span>
+            {t.lencana && <span className={lencana("emas")}>{t.lencana}</span>}
+          </>
+        }
+        judul={t.nama}
+        lead={t.ringkas}
+        foto={t.foto}
+        posisi={t.fotoPosisi || "center"}
+        alt={t.foto ? `Foto ${namaPendek(t.nama)}` : ""}
+        demo={s.demo}
+      >
+        {t.sorotan.length > 0 && (
+          <ul className="mt-5 flex flex-wrap gap-2" aria-label="Sorotan">
+            {t.sorotan.map((x) => (
+              <li key={x} className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-white/12 px-3 text-[13.5px] font-semibold text-white ring-1 ring-inset ring-white/25">
+                <Ikon nama="check" ukuran={14} className="text-toska-300" />
+                {x}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Spanduk>
+
+      <section className="bg-white pt-5 lg:pt-7" aria-label="Ringkasan trip">
+        <div className={cx(wadah, "grid grid-cols-[minmax(0,1fr)] gap-3")}>
+          <dl className="grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-2xl bg-kabut ring-1 ring-garis min-[480px]:grid-cols-2 lg:grid-cols-4">
+            {fakta.map((x) => (
+              <div key={x.label} className="flex gap-3 border-garis p-3.5 max-lg:border-b lg:border-r lg:p-4 lg:last:border-r-0 max-lg:last:border-b-0 min-[480px]:max-lg:[&:nth-child(odd)]:border-r min-[480px]:max-lg:[&:nth-last-child(-n+2)]:border-b-0">
+                <Ikon nama={x.ikon} ukuran={20} className="mt-0.5 text-laguna-600" />
+                <div className="min-w-0">
+                  <dt className="text-[13px] leading-5 text-redup">{x.label}</dt>
+                  <dd className="angka text-[15px] font-semibold leading-5 text-tinta">{x.isi}</dd>
                 </div>
-              ))}
-            </dl>
-            {dekat && keadaanDekat && (
-              <a
-                href="#pesan"
-                className="mt-3 flex items-center gap-3 rounded-xl bg-white p-3.5 ring-1 ring-toska-500/40 transition-shadow hover:shadow-kecil sm:max-w-xl"
-              >
-                <Ikon nama="calendar" ukuran={20} className="text-toska-600" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] text-redup">Berangkat terdekat</span>
-                  <span className="angka block text-[15px] font-semibold leading-5 text-tinta">
-                    {rentangHari(dekat.mulai, dekat.selesai)}
-                    {berkuota && dekat.terisi > 0 && <span className="font-normal text-redup"> · {teksJoin(dekat.terisi)}</span>}
-                  </span>
-                </span>
-                <span className={cx(lencana(keadaanDekat.nada), "shrink-0 max-[380px]:hidden")}>{keadaanDekat.label}</span>
-              </a>
-            )}
-          </div>
-          <Foto src={t.foto} posisi={t.fotoPosisi} bingkai="u" rasio="4 / 3" demo={s.demo} alt={t.foto ? `Foto ${namaPendek(t.nama)}` : `Ilustrasi ${t.nama}`} />
+              </div>
+            ))}
+          </dl>
+          {dekat && keadaanDekat && (
+            /* Pintasan ke panel pesan. Di desktop panel itu sudah terlihat di samping, jadi tidak perlu. */
+            <a href="#pesan" className="flex items-center gap-3 rounded-2xl bg-white p-3.5 ring-1 ring-toska-500/50 transition-shadow hover:shadow-kecil lg:hidden">
+              <Ikon nama="calendar" ukuran={20} className="text-toska-600" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13px] leading-5 text-redup">Berangkat terdekat</span>
+                <span className="angka block text-[15px] font-semibold leading-5 text-tinta">{rentangHari(dekat.mulai, dekat.selesai)}</span>
+                {berkuota && dekat.terisi > 0 && <span className="angka block text-[13px] leading-5 text-redup">{teksJoin(dekat.terisi)}</span>}
+              </span>
+              <span className={cx(lencana(keadaanDekat.nada), "shrink-0 max-[380px]:hidden")}>{keadaanDekat.label}</span>
+            </a>
+          )}
         </div>
       </section>
 
-      <section className="bg-white pb-12 pt-10 lg:pb-16 lg:pt-14">
+      <section className="bg-white pb-12 pt-9 lg:pb-16 lg:pt-12">
         <div className={cx(wadah, "grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12")}>
           <div className="min-w-0">
             {t.intro && (

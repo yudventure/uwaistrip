@@ -1,9 +1,7 @@
-import Link from "next/link";
-
 import type { Situs } from "@/lib/tipe";
-import { cx, wadah } from "./gaya";
+import { wadah } from "./gaya";
 import { Ikon, IkonWa } from "./ikon";
-import { KepalaBagian } from "./kepala-bagian";
+import { FOTO_SPANDUK, Spanduk } from "./spanduk";
 import { atributLuar, tautanWa } from "./wa";
 
 /** Kerangka halaman kebijakan: kepala, isi berupa beberapa `BagianKebijakan`, lalu kontak. */
@@ -11,17 +9,7 @@ export function HalamanKebijakan({ s, judul, lead, pesanWa, children }: { s: Sit
   const wa = tautanWa(s, pesanWa);
   return (
     <>
-      <section className="border-b border-garis bg-kabut">
-        <div className={cx(wadah, "py-12 sm:py-14")}>
-          <nav aria-label="Lokasi halaman" className="mb-5 text-sm text-redup">
-            <Link href="/" className="hover:text-navy-700 hover:underline">
-              Beranda
-            </Link>{" "}
-            / <span className="text-tinta">{judul}</span>
-          </nav>
-          <KepalaBagian tingkat="h1" eyebrow="Kebijakan" judul={judul} lead={lead} />
-        </div>
-      </section>
+      <Spanduk jejak={[{ label: judul }]} eyebrow="Kebijakan" judul={judul} lead={lead} {...FOTO_SPANDUK.kebijakan} />
       <section className="bg-white py-12 sm:py-14">
         <div className={wadah}>
           <div className="grid max-w-[760px] gap-10">{children}</div>

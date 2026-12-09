@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
-import { Foto } from "@/components/situs/foto";
 import { FormPrivate } from "@/components/situs/form-private";
 import { cx, lencana, tombol, wadah } from "@/components/situs/gaya";
 import { Ikon, type NamaIkon } from "@/components/situs/ikon";
 import { KepalaBagian } from "@/components/situs/kepala-bagian";
 import { muatKatalog, muatSitus } from "@/components/situs/muat";
+import { FOTO_SPANDUK, Spanduk } from "@/components/situs/spanduk";
 import { rupiah } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -27,33 +26,22 @@ export default async function HalamanPrivate() {
   const [s, k] = await Promise.all([muatSitus(), muatKatalog()]);
   return (
     <>
-      <section className="border-b border-garis bg-kabut">
-        <div className={cx(wadah, "grid items-center gap-8 py-10 lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:py-14")}>
-          <div>
-            <nav aria-label="Lokasi halaman" className="mb-5 text-sm text-redup">
-              <Link href="/" className="hover:text-navy-700 hover:underline">
-                Beranda
-              </Link>{" "}
-              / <span className="text-tinta">Private Trip</span>
-            </nav>
-            <KepalaBagian
-              tingkat="h1"
-              eyebrow="Private Trip"
-              judul="Raja Ampat, dengan caramu."
-              lead="Satu kapal dan pemandu lokal hanya untuk rombonganmu. Ceritakan tanggal, jumlah peserta, dan yang ingin kamu lihat — kami kirim penawaran tertulis sebelum kamu membayar apa pun."
-            />
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <a href="#rancang" className={tombol.utama}>
-                Rancang private trip
-              </a>
-              <a href="#harga" className={tombol.garis}>
-                Lihat kisaran harga
-              </a>
-            </div>
-          </div>
-          <Foto src="/foto/piaynemo-karst.jpg" posisi="center 70%" bingkai="u" rasio="4 / 3" demo={s.demo} alt="Laguna dan pulau karst Piaynemo, Raja Ampat" />
+      <Spanduk
+        jejak={[{ label: "Private Trip" }]}
+        eyebrow="Private Trip"
+        judul="Raja Ampat, dengan caramu."
+        lead="Satu kapal dan pemandu lokal hanya untuk rombonganmu. Ceritakan tanggal, jumlah peserta, dan yang ingin kamu lihat — kami kirim penawaran tertulis sebelum kamu membayar apa pun."
+        {...FOTO_SPANDUK.privateTrip}
+      >
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <a href="#rancang" className={tombol.utama}>
+            Rancang private trip
+          </a>
+          <a href="#harga" className={tombol.hantu}>
+            Lihat kisaran harga
+          </a>
         </div>
-      </section>
+      </Spanduk>
 
       <section className="bg-white py-14 sm:py-16" aria-labelledby="judul-atur">
         <div className={wadah}>

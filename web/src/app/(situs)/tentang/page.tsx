@@ -5,6 +5,7 @@ import { cx, tombol, wadah } from "@/components/situs/gaya";
 import { Ikon, type NamaIkon } from "@/components/situs/ikon";
 import { KepalaBagian } from "@/components/situs/kepala-bagian";
 import { muatSitus } from "@/components/situs/muat";
+import { FOTO_SPANDUK, Spanduk } from "@/components/situs/spanduk";
 
 export const dynamic = "force-dynamic";
 
@@ -25,17 +26,7 @@ export default async function HalamanTentang() {
   const paragraf = s.tentang.split(/\n{2,}|\r\n\r\n/).map((p) => p.trim()).filter(Boolean);
   return (
     <>
-      <section className="border-b border-garis bg-kabut">
-        <div className={cx(wadah, "py-12 sm:py-14")}>
-          <nav aria-label="Lokasi halaman" className="mb-5 text-sm text-redup">
-            <Link href="/" className="hover:text-navy-700 hover:underline">
-              Beranda
-            </Link>{" "}
-            / <span className="text-tinta">Tentang Kami</span>
-          </nav>
-          <KepalaBagian tingkat="h1" eyebrow="Tentang kami" judul="Raja Ampat, bersama Uwais." lead={s.pendukung} />
-        </div>
-      </section>
+      <Spanduk jejak={[{ label: "Tentang Kami" }]} eyebrow="Tentang kami" judul="Raja Ampat, bersama Uwais." lead={s.pendukung} {...FOTO_SPANDUK.tentang} />
       <section className="bg-white py-14 sm:py-16">
         <div className={cx(wadah, "grid items-center gap-10 lg:grid-cols-[1.3fr_1fr]")}>
           <div className="grid gap-4 text-[17px] leading-8 text-tinta">

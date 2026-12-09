@@ -4,6 +4,7 @@ import Link from "next/link";
 import { cx, tombol, wadah } from "@/components/situs/gaya";
 import { Ikon, type NamaIkon } from "@/components/situs/ikon";
 import { KepalaBagian } from "@/components/situs/kepala-bagian";
+import { FOTO_SPANDUK, Spanduk } from "@/components/situs/spanduk";
 
 export const dynamic = "force-dynamic";
 
@@ -50,30 +51,21 @@ const ETIKA = [
 export default function HalamanPanduan() {
   return (
     <>
-      <section className="border-b border-garis bg-kabut">
-        <div className={cx(wadah, "py-12 sm:py-14")}>
-          <nav aria-label="Lokasi halaman" className="mb-5 text-sm text-redup">
-            <Link href="/" className="hover:text-navy-700 hover:underline">
-              Beranda
-            </Link>{" "}
-            / <span className="text-tinta">Panduan</span>
-          </nav>
-          <KepalaBagian tingkat="h1" eyebrow="Panduan" judul="Sebelum berangkat ke Raja Ampat" lead="Musim terbaik, cara ke sana, apa yang perlu dibawa, dan cara menjaga laut tetap utuh untuk tamu berikutnya." />
-          <nav aria-label="Isi panduan" className="mt-7 flex flex-wrap gap-2">
-            {[
-              ["#musim", "Musim"],
-              ["#perjalanan", "Cara ke sana"],
-              ["#pin", "Kartu PIN"],
-              ["#bawaan", "Barang bawaan"],
-              ["#etika", "Etika & keselamatan"],
-            ].map(([h, l]) => (
-              <a key={h} href={h} className="inline-flex min-h-11 items-center rounded-full border border-garis bg-white px-4 text-sm font-semibold text-navy-700 hover:border-navy-700">
-                {l}
-              </a>
-            ))}
-          </nav>
-        </div>
-      </section>
+      <Spanduk jejak={[{ label: "Panduan" }]} eyebrow="Panduan" judul="Sebelum berangkat ke Raja Ampat" lead="Musim terbaik, cara ke sana, apa yang perlu dibawa, dan cara menjaga laut tetap utuh untuk tamu berikutnya." {...FOTO_SPANDUK.panduan}>
+        <nav aria-label="Isi panduan" className="mt-6 flex flex-wrap gap-2">
+          {[
+            ["#musim", "Musim"],
+            ["#perjalanan", "Cara ke sana"],
+            ["#pin", "Kartu PIN"],
+            ["#bawaan", "Barang bawaan"],
+            ["#etika", "Etika & keselamatan"],
+          ].map(([h, l]) => (
+            <a key={h} href={h} className="inline-flex min-h-11 items-center rounded-full bg-white/12 px-4 text-sm font-semibold text-white ring-1 ring-inset ring-white/30 backdrop-blur-sm transition-colors hover:bg-white hover:text-navy-900">
+              {l}
+            </a>
+          ))}
+        </nav>
+      </Spanduk>
 
       <section id="musim" className="scroll-mt-24 bg-white py-14" aria-labelledby="judul-musim">
         <div className={wadah}>

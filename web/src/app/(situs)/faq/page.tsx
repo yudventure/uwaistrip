@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { cx, tombol, wadah } from "@/components/situs/gaya";
 import { Ikon, IkonWa } from "@/components/situs/ikon";
-import { KepalaBagian } from "@/components/situs/kepala-bagian";
 import { muatSitus } from "@/components/situs/muat";
+import { FOTO_SPANDUK, Spanduk } from "@/components/situs/spanduk";
 import { atributLuar, tautanWa } from "@/components/situs/wa";
 
 export const dynamic = "force-dynamic";
@@ -27,17 +26,7 @@ export default async function HalamanFaq() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <section className="border-b border-garis bg-kabut">
-        <div className={cx(wadah, "py-12 sm:py-14")}>
-          <nav aria-label="Lokasi halaman" className="mb-5 text-sm text-redup">
-            <Link href="/" className="hover:text-navy-700 hover:underline">
-              Beranda
-            </Link>{" "}
-            / <span className="text-tinta">FAQ</span>
-          </nav>
-          <KepalaBagian tingkat="h1" eyebrow="FAQ" judul="Pertanyaan yang sering diajukan" lead="Tidak menemukan jawabannya? Tanyakan langsung — admin kami membalas setiap hari." />
-        </div>
-      </section>
+      <Spanduk jejak={[{ label: "FAQ" }]} eyebrow="Tanya jawab" judul="Pertanyaan yang sering diajukan" lead="Tidak menemukan jawabannya? Tanyakan langsung — admin kami membalas setiap hari." {...FOTO_SPANDUK.faq} />
       <section className="bg-white py-14">
         <div className={cx(wadah, "grid max-w-[880px] gap-12")}>
           {GRUP.map((g) => {
