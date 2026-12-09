@@ -40,7 +40,7 @@ export default function Masuk() {
     <main className="grid min-h-svh place-items-center bg-gading px-4 py-10">
       <div className="w-full max-w-md">
         <div className="mb-6 flex flex-col items-center text-center">
-          <img src="/brand/uwais-logo-terang.webp" alt="Uwais Raja Ampat Trip" width={480} height={464} className="h-36 w-auto" />
+          <img src="/brand/uwais-logo-terang.webp" alt="Uwais Raja Ampat Trip" width={480} height={492} className="h-[152px] w-auto" />
           <p className="eyebrow mt-4">Dashboard trip</p>
         </div>
         <form onSubmit={kirimForm} className="rounded-3xl bg-white p-6 shadow-sedang ring-1 ring-garis sm:p-8">

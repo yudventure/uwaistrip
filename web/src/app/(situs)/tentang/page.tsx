@@ -43,7 +43,7 @@ export default async function HalamanTentang() {
               <p key={i}>{p}</p>
             ))}
           </div>
-          <img src="/brand/uwais-logo-terang.webp" alt="Logo Uwais Raja Ampat Trip" width={480} height={464} loading="lazy" className="mx-auto block h-auto w-full max-w-[340px]" />
+          <img src="/brand/uwais-logo-terang.webp" alt="Logo Uwais Raja Ampat Trip" width={480} height={492} loading="lazy" className="mx-auto block h-auto w-full max-w-[340px]" />
         </div>
       </section>
       <section className="bg-kabut py-14 sm:py-16" aria-labelledby="judul-nilai">

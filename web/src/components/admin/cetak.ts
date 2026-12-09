@@ -13,7 +13,7 @@ const GAYA = `
 *{box-sizing:border-box}body{margin:0;font:14px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;color:#14233a;background:#fff}
 .hal{max-width:800px;margin:0 auto;padding:40px 44px}
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;border-bottom:3px solid #ac8858;padding-bottom:18px}
-header img{height:84px}
+header img{height:89px}
 h1{font-family:Cinzel,serif;font-weight:600;color:#053264;margin:0;font-size:26px;letter-spacing:.02em}
 .kecil{color:#55637a;font-size:12px}.kanan{text-align:right}
 table{width:100%;border-collapse:collapse;margin-top:18px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #ded7c8;vertical-align:top}

@@ -24,5 +24,5 @@ export function LogoEmblem({ varian = "terang", className, prioritas = false, al
 
 /** Logo lengkap: emblem U, tulisan UWAIS, dan RAJA AMPAT TRIP. */
 export function LogoLengkap({ varian = "terang", className, alt = "Uwais Raja Ampat Trip" }: { varian?: Varian; className?: string; alt?: string }) {
-  return <img src={`/brand/uwais-logo-${varian}.webp`} alt={alt} width={480} height={464} className={cx("block", className ?? "h-auto w-full")} />;
+  return <img src={`/brand/uwais-logo-${varian}.webp`} alt={alt} width={480} height={492} className={cx("block", className ?? "h-auto w-full")} />;
 }

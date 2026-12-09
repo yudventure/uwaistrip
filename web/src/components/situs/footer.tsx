@@ -35,7 +35,7 @@ export function Footer({ s, demo }: { s: Situs; demo: boolean }) {
       </svg>
       <div className={cx(wadah, "relative grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[minmax(0,1.3fr)_repeat(2,minmax(0,1fr))] lg:py-16")}>
         <div>
-          <LogoLengkap varian="gelap" className="h-32 w-auto" />
+          <LogoLengkap varian="gelap" className="h-[136px] w-auto" />
           <p className="mt-5 max-w-[38ch] text-[15px] leading-relaxed">{tentang}</p>
           <p className="mt-4 font-[family-name:var(--font-skrip)] text-[22px] leading-7 text-emas-300">{s.tagline}</p>
         </div>
