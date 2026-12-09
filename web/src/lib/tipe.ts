@@ -5,7 +5,11 @@
 
 export type Hari = { judul: string; teks: string; tag: string[] };
 
-/** Produk open trip (rute tetap, dijual per orang di jadwal tertentu). */
+/**
+ * Produk open trip (rute tetap, dijual per orang di jadwal tertentu).
+ * Trip 1 hari tanpa menginap adalah One Day Trip: `itinerary`-nya dibaca
+ * sebagai urutan perhentian hari itu, bukan hari demi hari.
+ */
 export type Trip = {
   id: string;
   slug: string;
@@ -13,8 +17,20 @@ export type Trip = {
   ringkas: string;
   hari: number;
   malam: number;
+  /** Kota asal, tampil singkat di kartu ("dari Sorong"). */
   titikKumpul: string;
+  /** Tempat kumpul lengkap, mis. "Dermaga Usahamina, Sorong". Kosong: pakai titikKumpul. */
+  tempatKumpul: string;
+  /** Jam kumpul, jam berangkat, dan perkiraan jam kembali, mis. "07.00". Boleh kosong. */
+  jamKumpul: string;
+  jamBerangkat: string;
+  jamKembali: string;
+  /** Kursi paling banyak per keberangkatan. */
   kuota: number;
+  /** Peserta minimal supaya trip berangkat. 0 = berangkat berapa pun pesertanya. */
+  minimal: number;
+  /** Kuota minimal harus terkumpul paling lambat H-sekian. 0 = tanpa batas. */
+  batasHari: number;
   harga: number;
   lencana: string;
   /** URL foto sampul. Kosong: ilustrasi brand. */
@@ -26,6 +42,8 @@ export type Trip = {
   itinerary: Hari[];
   termasuk: string[];
   tidakTermasuk: string[];
+  /** Hal yang perlu diketahui tamu sebelum memesan, satu butir per baris. */
+  catatan: string[];
   aktif: boolean;
   urutan: number;
 };
@@ -42,6 +60,8 @@ export type Keberangkatan = {
   /** Harga khusus jadwal ini; null = harga dasar trip. */
   harga: number | null;
   status: StatusKeberangkatan;
+  /** Ditandai tim pasti berangkat walau peserta minimal belum terkumpul. */
+  pasti: boolean;
   catatan: string;
   /** Peserta yang sudah membayar DP/lunas. */
   terisi: number;

@@ -110,6 +110,15 @@ export function FormJadwal({ awal, buka, tutup }: { awal: Partial<Keberangkatan>
         <Bidang label="Catatan tim">
           <input className={masukan} value={f.catatan ?? ""} onChange={(e) => setF({ ...f, catatan: e.target.value })} placeholder="Mis. kapal: KM Bintang Laut" />
         </Bidang>
+        <label className="flex items-start gap-2 text-sm font-bold sm:col-span-2">
+          <input type="checkbox" className="mt-0.5 size-5 accent-navy-700" checked={f.pasti === true} onChange={(e) => setF({ ...f, pasti: e.target.checked })} />
+          <span>
+            Pasti berangkat
+            <span className="block text-[13px] font-normal text-redup">
+              Centang kalau trip tetap jalan walau peserta minimal{t && t.minimal > 1 ? ` (${t.minimal} orang)` : ""} belum terkumpul. Di situs tampil sebagai Pasti berangkat.
+            </span>
+          </span>
+        </label>
       </div>
     </Modal>
   );

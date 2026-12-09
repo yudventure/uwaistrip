@@ -34,7 +34,13 @@ export function bacaTrip(o: Record<string, unknown>) {
     hari,
     malam: bulat(o.malam ?? hari - 1, 0, 30),
     titik_kumpul: teks(o.titikKumpul, 120) || "Sorong",
+    tempat_kumpul: teks(o.tempatKumpul, 160),
+    jam_kumpul: teks(o.jamKumpul, 20),
+    jam_berangkat: teks(o.jamBerangkat, 20),
+    jam_kembali: teks(o.jamKembali, 20),
     kuota: bulat(o.kuota, 1, 500) || 12,
+    minimal: bulat(o.minimal, 0, 500),
+    batas_hari: bulat(o.batasHari, 0, 60),
     harga: bulat(o.harga, 0),
     lencana: teks(o.lencana, 60),
     foto: teks(o.foto, 500),
@@ -44,6 +50,7 @@ export function bacaTrip(o: Record<string, unknown>) {
     itinerary: JSON.stringify(itinerary),
     termasuk: JSON.stringify(daftarTeks(o.termasuk, 30, 200)),
     tidak_termasuk: JSON.stringify(daftarTeks(o.tidakTermasuk, 30, 200)),
+    catatan: JSON.stringify(daftarTeks(o.catatan, 20, 300)),
     aktif: o.aktif === false ? 0 : 1,
     urutan: bulat(o.urutan, 0, 9999),
   };
@@ -87,6 +94,7 @@ function bacaJadwal(o: Record<string, unknown>) {
     kuota: bulat(o.kuota, 1, 500) || 12,
     harga: bulatAtauNull(o.harga),
     status: STATUS_JADWAL.includes(o.status as StatusKeberangkatan) ? (o.status as string) : "buka",
+    pasti: o.pasti === true ? 1 : 0,
     catatan: teks(o.catatan, 500),
   };
 }
@@ -97,7 +105,7 @@ export async function buatJadwal(o: Record<string, unknown>) {
   if (!t) throw new GalatBisnis("Pilih trip.", 400);
   const d = bacaJadwal(o);
   const id = idBaru();
-  await jalankan("INSERT INTO keberangkatan (id, trip_id, mulai, selesai, kuota, harga, status, catatan) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [id, tripId, d.mulai, d.selesai, d.kuota, d.harga, d.status, d.catatan]);
+  await jalankan("INSERT INTO keberangkatan (id, trip_id, mulai, selesai, kuota, harga, status, pasti, catatan) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", [id, tripId, d.mulai, d.selesai, d.kuota, d.harga, d.status, d.pasti, d.catatan]);
   return id;
 }
 
@@ -109,7 +117,7 @@ export async function ubahJadwal(id: string, o: Record<string, unknown>) {
     if (!lama) throw new GalatBisnis("Jadwal tidak ditemukan.", 404);
     const [{ terisi }] = await kueri<{ terisi: number }>("SELECT COALESCE(SUM(pax),0) AS terisi FROM pesanan WHERE keberangkatan_id = ? AND status IN ('dp','lunas','selesai')", [id], k);
     if (d.kuota < Number(terisi)) throw new GalatBisnis(`Kuota tidak bisa di bawah ${terisi} kursi yang sudah dibayar.`);
-    await jalankan("UPDATE keberangkatan SET mulai = ?, selesai = ?, kuota = ?, harga = ?, status = ?, catatan = ? WHERE id = ?", [d.mulai, d.selesai, d.kuota, d.harga, d.status, d.catatan, id], k);
+    await jalankan("UPDATE keberangkatan SET mulai = ?, selesai = ?, kuota = ?, harga = ?, status = ?, pasti = ?, catatan = ? WHERE id = ?", [d.mulai, d.selesai, d.kuota, d.harga, d.status, d.pasti, d.catatan, id], k);
     await jalankan("UPDATE pesanan SET mulai = ?, selesai = ? WHERE keberangkatan_id = ?", [d.mulai, d.selesai, id], k);
   });
 }

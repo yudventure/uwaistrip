@@ -17,7 +17,13 @@ export const SKEMA: string[] = [
     hari TINYINT UNSIGNED NOT NULL DEFAULT 1,
     malam TINYINT UNSIGNED NOT NULL DEFAULT 0,
     titik_kumpul VARCHAR(120) NOT NULL DEFAULT 'Sorong',
+    tempat_kumpul VARCHAR(160) NOT NULL DEFAULT '',
+    jam_kumpul VARCHAR(20) NOT NULL DEFAULT '',
+    jam_berangkat VARCHAR(20) NOT NULL DEFAULT '',
+    jam_kembali VARCHAR(20) NOT NULL DEFAULT '',
     kuota SMALLINT UNSIGNED NOT NULL DEFAULT 12,
+    minimal SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    batas_hari TINYINT UNSIGNED NOT NULL DEFAULT 0,
     harga BIGINT NOT NULL DEFAULT 0,
     lencana VARCHAR(60) NOT NULL DEFAULT '',
     foto VARCHAR(500) NOT NULL DEFAULT '',
@@ -27,6 +33,7 @@ export const SKEMA: string[] = [
     itinerary MEDIUMTEXT NULL,
     termasuk TEXT NULL,
     tidak_termasuk TEXT NULL,
+    catatan TEXT NULL,
     aktif TINYINT(1) NOT NULL DEFAULT 1,
     urutan INT NOT NULL DEFAULT 0,
     dibuat DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -41,6 +48,7 @@ export const SKEMA: string[] = [
     kuota SMALLINT UNSIGNED NOT NULL DEFAULT 12,
     harga BIGINT NULL,
     status VARCHAR(12) NOT NULL DEFAULT 'buka',
+    pasti TINYINT(1) NOT NULL DEFAULT 0,
     catatan VARCHAR(500) NOT NULL DEFAULT '',
     dibuat DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     diubah DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -151,4 +159,14 @@ export const SKEMA: string[] = [
 ];
 
 /** Kolom yang ditambahkan setelah rilis pertama: [tabel, kolom, definisi]. Ditambahkan otomatis bila belum ada. */
-export const KOLOM_TAMBAHAN: [string, string, string][] = [];
+export const KOLOM_TAMBAHAN: [string, string, string][] = [
+  // One Day Trip dan kuota minimal (Desember 2026).
+  ["trip", "tempat_kumpul", "VARCHAR(160) NOT NULL DEFAULT ''"],
+  ["trip", "jam_kumpul", "VARCHAR(20) NOT NULL DEFAULT ''"],
+  ["trip", "jam_berangkat", "VARCHAR(20) NOT NULL DEFAULT ''"],
+  ["trip", "jam_kembali", "VARCHAR(20) NOT NULL DEFAULT ''"],
+  ["trip", "minimal", "SMALLINT UNSIGNED NOT NULL DEFAULT 0"],
+  ["trip", "batas_hari", "TINYINT UNSIGNED NOT NULL DEFAULT 0"],
+  ["trip", "catatan", "TEXT NULL"],
+  ["keberangkatan", "pasti", "TINYINT(1) NOT NULL DEFAULT 0"],
+];

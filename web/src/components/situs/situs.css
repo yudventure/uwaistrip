@@ -23,6 +23,8 @@
 .garis-waktu > li:not(:last-child)::before {
   content: ""; position: absolute; left: 21px; top: 48px; bottom: -8px; width: 2px; background: var(--color-garis);
 }
+/* Rute di halaman trip: titiknya lebih lebar (jam "07.00") dan garisnya menyambung sampai titik berikutnya. */
+.garis-waktu--lebar > li:not(:last-child)::before { left: 25px; top: 46px; bottom: -22px; }
 
 /* Langkah bernomor */
 .nomor-langkah { counter-reset: langkah; }
@@ -31,6 +33,9 @@
 
 /* Gulir mendatar tanpa batang gulir yang mencolok */
 .gulir-x { scrollbar-width: thin; }
+/* Deret chip bulan di daftar open trip: bisa digeser tanpa bilah gulir. */
+.rel-bulan { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.rel-bulan::-webkit-scrollbar { display: none; }
 
 /* ───────── Hero beranda ─────────
    Susunan seperti hero Kalma: teks dan bilah jadwal di kiri, mozaik foto di kanan,

@@ -3,119 +3,127 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
-import { durasiPendek, kunciBulan, labelBulanPendek } from "@/lib/format";
+import { kunciBulan, labelBulanPendek } from "@/lib/format";
 import type { Keberangkatan, Trip } from "@/lib/tipe";
 import { cx } from "./gaya";
-import { Ikon } from "./ikon";
-import { KartuTrip } from "./kartu-trip";
-import { berikutnya, bisaDipesan } from "./util-trip";
+import { Ikon, type NamaIkon } from "./ikon";
+import { KartuBermalam, KartuOneDay } from "./kartu-trip";
+import { satuHari } from "./util-trip";
 
 type Butir = { trip: Trip; jadwal: Keberangkatan[] };
 
 const chip =
-  "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold transition-colors aria-pressed:border-toska-600 aria-pressed:bg-toska-600 aria-pressed:text-white border-garis bg-white text-tinta hover:border-toska-600";
+  "inline-flex min-h-10 shrink-0 items-center rounded-full border px-4 text-sm font-semibold transition-colors aria-pressed:border-toska-600 aria-pressed:bg-toska-600 aria-pressed:text-white border-garis bg-white text-tinta hover:border-toska-600";
 
-/** Huruf kecil tanpa tanda baca/diakritik, untuk pencarian sederhana. */
-const rata = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-const teksTrip = (t: Trip) => rata([t.nama, t.ringkas, t.titikKumpul, t.lencana, ...t.sorotan, ...t.itinerary.map((h) => `${h.judul} ${h.teks}`)].join(" "));
+function KepalaKelompok({ id, ikon, judul, sub, jumlah }: { id: string; ikon: NamaIkon; judul: string; sub: string; jumlah: number }) {
+  return (
+    <header className="flex items-start gap-3.5">
+      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-toska-100 text-toska-700">
+        <Ikon nama={ikon} ukuran={24} />
+      </span>
+      <div className="min-w-0">
+        <h2 id={id} className="judul-display flex flex-wrap items-baseline gap-x-2.5 text-[24px] leading-8 text-navy-900 sm:text-[28px] sm:leading-9">
+          {judul}
+          <span className="font-sans text-[14px] font-semibold leading-5 tracking-normal text-redup">{jumlah} trip</span>
+        </h2>
+        <p className="mt-0.5 text-[15px] leading-6 text-redup">{sub}</p>
+      </div>
+    </header>
+  );
+}
 
-/** Daftar open trip dengan saringan bulan dan durasi (di browser, tanpa memuat ulang). */
-export function DaftarTrip({ butir, demo, bulanAwal, cariAwal = "" }: { butir: Butir[]; demo: boolean; bulanAwal?: string; cariAwal?: string }) {
-  const semuaBulan = useMemo(() => [...new Set(butir.flatMap((b) => b.jadwal.filter(bisaDipesan).map((k) => kunciBulan(k.mulai))))].sort(), [butir]);
-  const semuaDurasi = useMemo(() => [...new Set(butir.map((b) => `${b.trip.hari}-${b.trip.malam}`))].sort(), [butir]);
+/** Kelompok yang ada di katalog tetapi tidak punya jadwal di bulan terpilih. */
+function KelompokKosong({ nama, bulan, semua }: { nama: string; bulan: string; semua: () => void }) {
+  return (
+    <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-dashed border-garis-kuat/50 bg-kabut px-5 py-4 text-[15px] leading-6 text-redup">
+      Belum ada {nama} yang berangkat {labelBulanPendek(bulan)}.
+      <button type="button" onClick={semua} className="relative font-semibold text-navy-700 underline underline-offset-4 after:absolute after:-inset-2.5">
+        Lihat semua bulan
+      </button>
+    </p>
+  );
+}
+
+/**
+ * Daftar open trip dalam dua kelompok: One Day Trip (pulang hari) dan trip
+ * bermalam. Saringan bulan berlaku untuk keduanya, di browser tanpa memuat ulang.
+ */
+export function DaftarTrip({ butir, demo, bulanAwal }: { butir: Butir[]; demo: boolean; bulanAwal?: string }) {
+  const semuaBulan = useMemo(() => [...new Set(butir.flatMap((b) => b.jadwal.map((k) => kunciBulan(k.mulai))))].sort(), [butir]);
   const [bulan, setBulan] = useState(bulanAwal && semuaBulan.includes(bulanAwal) ? bulanAwal : "");
-  const [durasi, setDurasi] = useState("");
-  const [cari, setCari] = useState(cariAwal.slice(0, 60));
-  const indeks = useMemo(() => new Map(butir.map((b) => [b.trip.id, teksTrip(b.trip)])), [butir]);
-  const kataCari = rata(cari).split(" ").filter(Boolean);
 
-  const hasil = butir
-    .filter((b) => !durasi || `${b.trip.hari}-${b.trip.malam}` === durasi)
-    .filter((b) => kataCari.every((k) => indeks.get(b.trip.id)!.includes(k)))
-    .map((b) => {
-      const cocok = bulan ? b.jadwal.filter((k) => kunciBulan(k.mulai) === bulan && bisaDipesan(k)) : b.jadwal;
-      return { ...b, cocok, tampil: bulan ? (cocok[0] ?? null) : berikutnya(b.jadwal) };
-    })
-    .filter((b) => !bulan || b.cocok.length > 0);
+  const hasil = butir.map((b) => ({ ...b, tampil: bulan ? b.jadwal.filter((k) => kunciBulan(k.mulai) === bulan) : b.jadwal })).filter((b) => !bulan || b.tampil.length > 0);
+  const sehari = hasil.filter((b) => satuHari(b.trip));
+  const bermalam = hasil.filter((b) => !satuHari(b.trip));
+  // Kelompok tetap ditampilkan (dengan catatan) selama katalognya punya trip jenis itu,
+  // supaya pintasan #one-day dan #bermalam di kepala halaman selalu punya tujuan.
+  const adaSehari = butir.some((b) => satuHari(b.trip));
+  const adaBermalam = butir.some((b) => !satuHari(b.trip));
+  const semua = () => setBulan("");
 
   return (
     <>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-[26px] bg-white p-4 shadow-kartu ring-1 ring-black/5 sm:p-5" role="group" aria-label="Saring open trip">
-        <div className="flex items-center gap-2 rounded-full bg-kabut py-1 pl-4 pr-1 ring-1 ring-garis/70 focus-within:ring-2 focus-within:ring-toska-500">
-          <Ikon nama="search" ukuran={20} className="text-redup" />
-          <label htmlFor="cari-trip" className="sr-only">
-            Cari trip
-          </label>
-          <input
-            id="cari-trip"
-            type="search"
-            value={cari}
-            onChange={(e) => setCari(e.target.value)}
-            placeholder="Cari trip atau pulau, misalnya Wayag"
-            className="min-h-11 min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-redup/80"
-            maxLength={60}
-            autoComplete="off"
-          />
-          {cari && (
-            <button type="button" onClick={() => setCari("")} className="grid size-10 place-items-center rounded-full text-redup hover:bg-white" aria-label="Hapus pencarian">
-              <Ikon nama="x" ukuran={18} />
+      {semuaBulan.length > 1 && (
+        <div className="flex min-w-0 items-center gap-3" role="group" aria-label="Saring menurut bulan berangkat">
+          <span className="flex shrink-0 items-center gap-1.5 text-sm font-semibold text-redup max-sm:sr-only">
+            <Ikon nama="calendar" ukuran={17} className="text-toska-600" />
+            Berangkat
+          </span>
+          <div className="rel-bulan -mx-5 flex min-w-0 gap-2 overflow-x-auto px-5 py-1 sm:mx-0 sm:px-0">
+            <button type="button" className={chip} aria-pressed={bulan === ""} onClick={() => setBulan("")}>
+              Semua bulan
             </button>
-          )}
+            {semuaBulan.map((b) => (
+              <button key={b} type="button" className={chip} aria-pressed={bulan === b} onClick={() => setBulan(b)}>
+                {labelBulanPendek(b)}
+              </button>
+            ))}
+          </div>
         </div>
-        {semuaBulan.length > 0 && (
-          <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
-            <span className="w-24 shrink-0 text-sm font-semibold text-redup">Bulan</span>
-            <div className="gulir-x -mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 pb-1">
-              <button type="button" className={chip} aria-pressed={bulan === ""} onClick={() => setBulan("")}>
-                Semua
-              </button>
-              {semuaBulan.map((b) => (
-                <button key={b} type="button" className={cx(chip, "shrink-0")} aria-pressed={bulan === b} onClick={() => setBulan(b)}>
-                  {labelBulanPendek(b)}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-        {semuaDurasi.length > 1 && (
-          <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
-            <span className="w-24 shrink-0 text-sm font-semibold text-redup">Durasi</span>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" className={chip} aria-pressed={durasi === ""} onClick={() => setDurasi("")}>
-                Semua
-              </button>
-              {semuaDurasi.map((d) => {
-                const [h, m] = d.split("-").map(Number);
-                return (
-                  <button key={d} type="button" className={chip} aria-pressed={durasi === d} onClick={() => setDurasi(d)}>
-                    {durasiPendek(h, m)}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </div>
-
-      <p className="mt-6 text-sm text-redup" aria-live="polite">
-        {hasil.length} trip{bulan ? ` berangkat ${labelBulanPendek(bulan)}` : ""}
-        {kataCari.length ? ` untuk “${cari.trim()}”` : ""}
+      )}
+      <p className="sr-only" aria-live="polite">
+        {hasil.length} open trip{bulan ? ` berangkat ${labelBulanPendek(bulan)}` : ""}
       </p>
-      {hasil.length ? (
-        <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {hasil.map((b) => (
-            <li key={b.trip.id} className="flex">
-              <div className="flex w-full flex-col [&>article]:flex-1">
-                <KartuTrip trip={b.trip} jadwal={b.tampil} demo={demo} tingkat="h2" />
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div className="mt-4 rounded-[26px] border border-dashed border-garis-kuat/50 bg-kabut px-6 py-10 text-center">
-          <p className="font-semibold text-navy-700">Belum ada open trip yang cocok.</p>
+
+      {adaSehari && hasil.length > 0 && (
+        <section id="one-day" aria-labelledby="judul-one-day" className={cx("scroll-mt-28", semuaBulan.length > 1 ? "mt-8 sm:mt-10" : "")}>
+          <KepalaKelompok id="judul-one-day" ikon="sun" judul="One Day Trip" sub="Berangkat pagi dari Sorong, kembali sore di hari yang sama." jumlah={sehari.length} />
+          {sehari.length > 0 ? (
+            <ul className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-6">
+              {sehari.map((b) => (
+                <li key={b.trip.id}>
+                  <KartuOneDay trip={b.trip} tampil={b.tampil} demo={demo} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <KelompokKosong nama="One Day Trip" bulan={bulan} semua={semua} />
+          )}
+        </section>
+      )}
+
+      {adaBermalam && hasil.length > 0 && (
+        <section id="bermalam" aria-labelledby="judul-bermalam" className={cx("scroll-mt-28", adaSehari || semuaBulan.length > 1 ? "mt-12 sm:mt-14" : "")}>
+          <KepalaKelompok id="judul-bermalam" ikon="moon" judul="Open Trip Bermalam" sub="Lebih lama di Raja Ampat, menginap di resort atau homestay." jumlah={bermalam.length} />
+          {bermalam.length > 0 ? (
+            <ul className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5">
+              {bermalam.map((b) => (
+                <li key={b.trip.id}>
+                  <KartuBermalam trip={b.trip} tampil={b.tampil} demo={demo} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <KelompokKosong nama="trip bermalam" bulan={bulan} semua={semua} />
+          )}
+        </section>
+      )}
+
+      {hasil.length === 0 && (
+        <div className="mt-8 rounded-[26px] border border-dashed border-garis-kuat/50 bg-kabut px-6 py-10 text-center">
+          <p className="font-semibold text-navy-700">Belum ada open trip{bulan ? ` di ${labelBulanPendek(bulan)}` : ""}.</p>
           <p className="mx-auto mt-1 max-w-md text-[15px] text-redup">
-            Coba kata atau bulan lain, atau{" "}
+            Coba bulan lain, atau{" "}
             <Link href="/private-trip" className="font-semibold text-navy-700 underline underline-offset-4">
               rancang private trip
             </Link>{" "}

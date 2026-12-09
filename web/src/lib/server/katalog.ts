@@ -28,7 +28,13 @@ export const keTrip = (r: Baris): Trip => ({
   hari: n(r.hari),
   malam: n(r.malam),
   titikKumpul: s(r.titik_kumpul),
+  tempatKumpul: s(r.tempat_kumpul),
+  jamKumpul: s(r.jam_kumpul),
+  jamBerangkat: s(r.jam_berangkat),
+  jamKembali: s(r.jam_kembali),
   kuota: n(r.kuota),
+  minimal: n(r.minimal),
+  batasHari: n(r.batas_hari),
   harga: n(r.harga),
   lencana: s(r.lencana),
   foto: s(r.foto),
@@ -38,6 +44,7 @@ export const keTrip = (r: Baris): Trip => ({
   itinerary: json<Hari[]>(r.itinerary, []).map((h) => ({ judul: s(h?.judul), teks: s(h?.teks), tag: Array.isArray(h?.tag) ? h.tag.map(String) : [] })),
   termasuk: json<string[]>(r.termasuk, []),
   tidakTermasuk: json<string[]>(r.tidak_termasuk, []),
+  catatan: json<string[]>(r.catatan, []),
   aktif: Boolean(Number(r.aktif)),
   urutan: n(r.urutan),
 });
@@ -53,6 +60,7 @@ export const keJadwal = (r: Baris): Keberangkatan => {
     kuota,
     harga: nOrNull(r.harga),
     status: (s(r.status) || "buka") as StatusKeberangkatan,
+    pasti: Boolean(Number(r.pasti)),
     catatan: s(r.catatan),
     terisi,
     ditahan: n(r.ditahan),
@@ -180,9 +188,9 @@ export async function isiContoh(): Promise<string[]> {
   if (!Number(a)) {
     for (const t of TRIP_CONTOH)
       await jalankan(
-        `INSERT INTO trip (id, slug, nama, ringkas, hari, malam, titik_kumpul, kuota, harga, lencana, foto, foto_posisi, sorotan, intro, itinerary, termasuk, tidak_termasuk, aktif, urutan)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [t.id, t.slug, t.nama, t.ringkas, t.hari, t.malam, t.titikKumpul, t.kuota, t.harga, t.lencana, t.foto, t.fotoPosisi, JSON.stringify(t.sorotan), t.intro, JSON.stringify(t.itinerary), JSON.stringify(t.termasuk), JSON.stringify(t.tidakTermasuk), 1, t.urutan],
+        `INSERT INTO trip (id, slug, nama, ringkas, hari, malam, titik_kumpul, tempat_kumpul, jam_kumpul, jam_berangkat, jam_kembali, kuota, minimal, batas_hari, harga, lencana, foto, foto_posisi, sorotan, intro, itinerary, termasuk, tidak_termasuk, catatan, aktif, urutan)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [t.id, t.slug, t.nama, t.ringkas, t.hari, t.malam, t.titikKumpul, t.tempatKumpul, t.jamKumpul, t.jamBerangkat, t.jamKembali, t.kuota, t.minimal, t.batasHari, t.harga, t.lencana, t.foto, t.fotoPosisi, JSON.stringify(t.sorotan), t.intro, JSON.stringify(t.itinerary), JSON.stringify(t.termasuk), JSON.stringify(t.tidakTermasuk), JSON.stringify(t.catatan), 1, t.urutan],
       );
     for (const k of JADWAL_CONTOH)
       await jalankan("INSERT INTO keberangkatan (id, trip_id, mulai, selesai, kuota, harga, status, catatan) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [k.id, k.tripId, k.mulai, k.selesai, k.kuota, k.harga, k.status, k.catatan]);

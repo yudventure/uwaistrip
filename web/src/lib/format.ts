@@ -49,6 +49,19 @@ export function waktu(iso: string) {
   return `${w.getUTCDate()} ${BULAN[w.getUTCMonth()]} ${w.getUTCFullYear()} ${String(w.getUTCHours()).padStart(2, "0")}.${String(w.getUTCMinutes()).padStart(2, "0")}`;
 }
 
+/** Kotak tanggal: { hari: "Sab", tgl: 19, bulan: "Des", tahun: 2026 } */
+export function bagianTanggal(iso: string) {
+  const a = bagian(iso);
+  return { hari: HARI[new Date(Date.UTC(a.y, a.m, a.d)).getUTCDay()].slice(0, 3), tgl: a.d, bulan: BULAN[a.m], tahun: a.y };
+}
+/** "Sab, 19 Des 2026" atau, untuk trip menginap, "Jum, 15 – Min, 17 Jan 2027". */
+export function rentangHari(mulai: string, selesai: string) {
+  const a = bagianTanggal(mulai), b = bagianTanggal(selesai);
+  if (mulai.slice(0, 10) === selesai.slice(0, 10)) return `${a.hari}, ${a.tgl} ${a.bulan} ${a.tahun}`;
+  const awal = a.tahun !== b.tahun ? `${a.tgl} ${a.bulan} ${a.tahun}` : a.bulan !== b.bulan ? `${a.tgl} ${a.bulan}` : `${a.tgl}`;
+  return `${a.hari}, ${awal} – ${b.hari}, ${b.tgl} ${b.bulan} ${b.tahun}`;
+}
+
 export const kunciBulan = (iso: string) => iso.slice(0, 7);
 export const labelBulan = (kunci: string) => {
   const [y, m] = kunci.split("-").map(Number);
@@ -59,9 +72,9 @@ export const labelBulanPendek = (kunci: string) => {
   return `${BULAN[m - 1]} ${y}`;
 };
 
-/** "4H3M" di kartu, "4 hari 3 malam" di detail. */
-export const durasiPendek = (h: number, m: number) => `${h}H${m}M`;
-export const durasiPanjang = (h: number, m: number) => `${h} hari ${m} malam`;
+/** "4H3M" di kartu, "4 hari 3 malam" di detail. Trip sehari tanpa menginap: "1 Hari". */
+export const durasiPendek = (h: number, m: number) => (h <= 1 && m === 0 ? "1 Hari" : `${h}H${m}M`);
+export const durasiPanjang = (h: number, m: number) => (h <= 1 && m === 0 ? "1 hari, pulang hari" : `${h} hari ${m} malam`);
 
 /** Hari ini di Raja Ampat (WIT, UTC+9) sebagai "YYYY-MM-DD". */
 export const hariIniWit = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);

@@ -5,9 +5,9 @@ import { Ikon, type NamaIkon } from "@/components/situs/ikon";
 import { KartuFoto, namaPendek } from "@/components/situs/kartu-trip";
 import { muatKatalog, muatSitus } from "@/components/situs/muat";
 import { Pantai } from "@/components/situs/pantai";
-import { berikutnya, bisaDipesan, hargaDari, jadwalMingguDepan, jadwalTrip, kapanBerangkat } from "@/components/situs/util-trip";
+import { berikutnya, bisaDipesan, hargaDari, jadwalMingguDepan, jadwalTrip, kapanBerangkat, keadaanJadwal, teksJoin } from "@/components/situs/util-trip";
 import { atributLuar, tautanWa } from "@/components/situs/wa";
-import { durasiPendek, hariIniWit, keadaanKursi, rentangTanggal, rupiah, rupiahRingkas } from "@/lib/format";
+import { durasiPendek, hariIniWit, rentangTanggal, rupiah, rupiahRingkas } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -58,16 +58,22 @@ export default async function Beranda() {
   const tripById = new Map(k.trip.map((t) => [t.id, t]));
   const populer = k.trip.map((t) => ({ trip: t, jadwal: berikutnya(jadwalTrip(t, k.jadwal)) }));
   const semuaJadwal = k.trip.flatMap((t) => jadwalTrip(t, k.jadwal));
-  const terdekat = semuaJadwal
-    .filter(bisaDipesan)
-    .sort((a, b) => a.mulai.localeCompare(b.mulai))
-    .slice(0, 6);
+  /* Jadwal terdekat: keberangkatan terdekat tiap trip dulu, supaya trip mingguan
+     (One Day Trip) tidak memenuhi daftar, lalu sisanya diisi tanggal berikutnya. */
+  const bisa = semuaJadwal.filter(bisaDipesan).sort((a, b) => a.mulai.localeCompare(b.mulai));
+  const pertama = k.trip.map((t) => bisa.find((j) => j.tripId === t.id)).filter((j) => j != null);
+  const terdekat = [...pertama, ...bisa.filter((j) => !pertama.includes(j))].slice(0, 6).sort((a, b) => a.mulai.localeCompare(b.mulai));
   /* Pintasan di hero: keberangkatan terdekat mulai minggu depan (lihat jadwalMingguDepan). */
   const hariIni = hariIniWit();
   const jadwalHero = jadwalMingguDepan(semuaJadwal, hariIni);
   const tripHero = jadwalHero ? tripById.get(jadwalHero.tripId) : undefined;
-  const kursi = jadwalHero ? keadaanKursi(jadwalHero.sisa, jadwalHero.kuota) : null;
-  const kursiHero = kursi?.nada === "sedikit" ? kursi.label.toLowerCase() : "kursi masih tersedia";
+  const kursi = jadwalHero && tripHero ? keadaanJadwal(tripHero.minimal, jadwalHero) : null;
+  const kursiHero =
+    kursi?.kode === "sedikit" || kursi?.kode === "pasti"
+      ? kursi.label.toLowerCase()
+      : kursi?.kode === "cari" && jadwalHero && jadwalHero.terisi > 0
+        ? teksJoin(jadwalHero.terisi)
+        : "kursi masih tersedia";
   const hargaPrivateTermurah = k.paket.length ? Math.min(...k.paket.map((p) => p.hargaDari)) : null;
 
   /* Judul hero: kata terakhir diberi warna aksen (mis. "Raja Ampat / Seutuhnya"). */
@@ -182,12 +188,12 @@ export default async function Beranda() {
           {/* Latar menyambung dari pita navy di atasnya, lalu memudar ke putih seperti bagian di bawahnya. */}
           <div className={wadah}>
             <div className="border-t border-white/10 pt-7 lg:pt-10">
-              <JudulBagian id="judul-populer" judul="Trip populer" sub="Open trip dari Sorong, berangkat bareng rombongan kecil." href="/open-trip" tautan="Lihat semua" gelap />
+              <JudulBagian id="judul-populer" judul="Trip populer" sub="Open trip dari Sorong: pulang hari atau bermalam." href="/open-trip" tautan="Lihat semua" gelap />
             </div>
           </div>
           <ul className={cx(wadah, "rel-kartu mt-5 flex gap-4 overflow-x-auto pb-6 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible")}>
-            {populer.map(({ trip, jadwal }) => (
-              <li key={trip.id} className="w-[68%] max-w-[300px] shrink-0 sm:w-[40%] lg:w-auto lg:max-w-none">
+            {populer.map(({ trip, jadwal }, i) => (
+              <li key={trip.id} className={cx("w-[68%] max-w-[300px] shrink-0 sm:w-[40%] lg:w-auto lg:max-w-none", i >= 3 && "lg:hidden")}>
                 <KartuFoto trip={trip} jadwal={jadwal} />
               </li>
             ))}
@@ -222,12 +228,12 @@ export default async function Beranda() {
       {/* ───────── Jadwal terdekat ───────── */}
       <section aria-labelledby="judul-jadwal" className="pb-10 lg:pb-16">
         <div className={wadah}>
-          <JudulBagian id="judul-jadwal" judul="Jadwal terdekat" sub="Sisa kursi diperbarui saat uang muka diterima." href="/open-trip" tautan="Semua jadwal" />
+          <JudulBagian id="judul-jadwal" judul="Jadwal terdekat" sub="Jumlah yang sudah join diperbarui saat uang muka diterima." href="/open-trip" tautan="Semua jadwal" />
           {terdekat.length ? (
             <ul className="mt-5 grid gap-3 md:grid-cols-2 lg:mt-7 lg:grid-cols-3 lg:gap-4">
               {terdekat.map((j, i) => {
                 const t = tripById.get(j.tripId)!;
-                const kursi = keadaanKursi(j.sisa, j.kuota);
+                const kursi = keadaanJadwal(t.minimal, j);
                 const [y, m, d] = j.mulai.split("-").map(Number);
                 return (
                   <li key={j.id} className={cx(i >= 4 && "max-md:hidden", "relative flex items-center gap-4 rounded-[22px] bg-white p-3 pr-4 shadow-kartu ring-1 ring-black/5 transition-transform hover:-translate-y-0.5")}>

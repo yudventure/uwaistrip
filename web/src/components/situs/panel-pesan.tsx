@@ -2,20 +2,32 @@
 
 import { useId, useState } from "react";
 
-import { keadaanKursi, rentangTanggal, rupiah, waLink } from "@/lib/format";
+import { kunciBulan, labelBulan, rentangHari, rentangTanggal, rupiah, tambahHari, tanggalPanjang, waLink } from "@/lib/format";
 import { cx, label, lencana, masukan, penuh, tombol } from "./gaya";
 import { Ikon, IkonWa } from "./ikon";
+import { IsiKotakTanggal, kotakTanggal, labelKotak } from "./kotak-tanggal";
+import { keadaanJadwal, teksJoin } from "./util-trip";
 
-export type JadwalPanel = { id: string; mulai: string; selesai: string; sisa: number; kuota: number; harga: number; status: string };
+export type JadwalPanel = { id: string; mulai: string; selesai: string; sisa: number; kuota: number; terisi: number; pasti: boolean; harga: number; status: string };
+
+/** Sampai sebanyak ini semua tanggal tampil sekaligus; lebih dari itu sebulan sekali tampil. */
+const SEMUA_SEKALIGUS = 8;
+/** Sisa kursi disebut di trip berpeserta minimal kalau tinggal sebanyak ini atau kurang. */
+const SISA_DISEBUT = 5;
 
 type Hasil = { kode: string | null; tersimpan: boolean; waUrl: string | null; total: number; jadwal: JadwalPanel; pax: number };
 
 const bisa = (j: JadwalPanel) => j.status === "buka" && j.sisa > 0;
+const tombolBulan = "grid size-9 shrink-0 place-items-center rounded-full border border-garis bg-white text-tinta transition-colors hover:border-toska-500 disabled:cursor-not-allowed disabled:opacity-35";
 
 /**
  * Panel pemesanan open trip: pilih jadwal, jumlah peserta, data pemesan,
  * kirim ke /api/publik/pesan (tercatat di dashboard bila database aktif),
  * lalu lanjut ke WhatsApp dengan pesan berisi kode pesanan.
+ *
+ * Jadwalnya kotak tanggal dengan kuotanya (yang sudah join dari peserta
+ * minimal, atau sisa kursi), sebulan sekali tampil kalau tanggalnya banyak.
+ * Rincian tanggal yang dipilih dan aturan kuotanya tertulis di bawah kotaknya.
  */
 export function PanelPesan({
   tripNama,
@@ -24,6 +36,8 @@ export function PanelPesan({
   waNomor,
   dpPersen,
   pelunasanHari,
+  minimal = 0,
+  batasHari = 0,
 }: {
   tripNama: string;
   jadwal: JadwalPanel[];
@@ -31,10 +45,18 @@ export function PanelPesan({
   waNomor: string;
   dpPersen: number;
   pelunasanHari: number;
+  /** Peserta minimal supaya berangkat (0 = tanpa minimal) dan batas kuotanya (H-sekian). */
+  minimal?: number;
+  batasHari?: number;
 }) {
   const id = useId();
   const pertama = jadwal.find((j) => j.id === awal && bisa(j)) ?? jadwal.find(bisa) ?? null;
   const [pilih, setPilih] = useState<string | null>(pertama?.id ?? null);
+  const bulanAda = [...new Set(jadwal.map((x) => kunciBulan(x.mulai)))].sort();
+  const perBulan = jadwal.length > SEMUA_SEKALIGUS && bulanAda.length > 1;
+  const [bulan, setBulan] = useState(pertama ? kunciBulan(pertama.mulai) : (bulanAda[0] ?? ""));
+  const iBulan = bulanAda.indexOf(bulan);
+  const kotak = perBulan ? jadwal.filter((x) => kunciBulan(x.mulai) === bulan) : jadwal;
   const [pax, setPax] = useState(1);
   const [f, setF] = useState({ nama: "", telepon: "", email: "", asal: "", catatan: "", situs_web: "" });
   const [kirim, setKirim] = useState(false);
@@ -42,6 +64,7 @@ export function PanelPesan({
   const [hasil, setHasil] = useState<Hasil | null>(null);
 
   const j = jadwal.find((x) => x.id === pilih) ?? null;
+  const hargaBeda = new Set(jadwal.map((x) => x.harga)).size > 1;
   const maks = j ? Math.max(1, Math.min(j.sisa, 10)) : 10;
   const paxSah = Math.min(pax, maks);
   const total = j ? j.harga * paxSah : 0;
@@ -145,41 +168,72 @@ export function PanelPesan({
   return (
     <form onSubmit={kirimPesanan} noValidate className="rounded-2xl border border-garis bg-white p-5 shadow-sedang sm:p-6" aria-labelledby={`${id}-judul`}>
       <h2 id={`${id}-judul`} className="text-xl font-bold text-navy-700">
-        Pesan trip ini
+        Pilih tanggal &amp; pesan
       </h2>
       <fieldset className="mt-5">
         <legend className={label}>Tanggal keberangkatan</legend>
         {jadwal.length ? (
-          <div className="grid max-h-[320px] gap-2 overflow-y-auto pr-0.5">
-            {jadwal.map((x) => {
-              const aktif = bisa(x);
-              const kursi = x.status === "tutup" ? { nada: "penuh" as const, label: "Ditutup" } : keadaanKursi(x.sisa, x.kuota);
-              return (
-                <label
-                  key={x.id}
-                  className={cx(
-                    "flex min-h-14 items-center gap-3 rounded-xl border px-3.5 py-2.5 transition-colors",
-                    aktif ? "cursor-pointer border-garis hover:border-navy-700 has-[:checked]:border-navy-700 has-[:checked]:bg-toska-100" : "cursor-not-allowed border-garis bg-kabut opacity-70",
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name={`${id}-jadwal`}
-                    value={x.id}
-                    checked={pilih === x.id}
-                    disabled={!aktif}
-                    onChange={() => setPilih(x.id)}
-                    className="size-4 accent-navy-700"
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="angka block text-[15px] font-semibold text-tinta">{rentangTanggal(x.mulai, x.selesai)}</span>
-                    <span className="angka text-[13px] text-redup">{rupiah(x.harga)} /orang</span>
-                  </span>
-                  <span className={lencana(kursi.nada)}>{kursi.label}</span>
-                </label>
-              );
-            })}
-          </div>
+          <>
+            <div className="rounded-2xl bg-kabut p-3">
+              {perBulan && (
+                <div className="mb-2.5 flex items-center justify-between gap-2">
+                  <button type="button" onClick={() => setBulan(bulanAda[iBulan - 1])} disabled={iBulan <= 0} aria-label="Bulan sebelumnya" className={tombolBulan}>
+                    <Ikon nama="back" ukuran={16} />
+                  </button>
+                  <p className="text-center text-[14.5px] font-semibold text-tinta" aria-live="polite">
+                    {labelBulan(bulan)} <span className="whitespace-nowrap font-normal text-redup">· {kotak.length} tanggal</span>
+                  </p>
+                  <button type="button" onClick={() => setBulan(bulanAda[iBulan + 1])} disabled={iBulan >= bulanAda.length - 1} aria-label="Bulan berikutnya" className={tombolBulan}>
+                    <Ikon nama="back" ukuran={16} className="rotate-180" />
+                  </button>
+                </div>
+              )}
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(64px,1fr))] gap-1.5" role="radiogroup" aria-label={perBulan ? `Tanggal keberangkatan, ${labelBulan(bulan)}` : "Tanggal keberangkatan"}>
+                {kotak.map((x) => {
+                  const aktif = bisa(x);
+                  const on = pilih === x.id;
+                  const keadaan = keadaanJadwal(minimal, x);
+                  return (
+                    <label
+                      key={x.id}
+                      className={cx(
+                        kotakTanggal,
+                        "focus-within:ring-2 focus-within:ring-toska-500",
+                        !aktif ? "cursor-not-allowed border-transparent bg-white/60 opacity-60" : on ? "cursor-pointer border-toska-600 bg-white shadow-[0_0_0_1px_var(--color-toska-600)]" : "cursor-pointer border-garis bg-white hover:border-toska-500",
+                      )}
+                    >
+                      <input type="radio" name={`${id}-jadwal`} value={x.id} checked={on} disabled={!aktif} onChange={() => setPilih(x.id)} aria-label={labelKotak(x.mulai, keadaan, minimal, x.terisi)} className="sr-only" />
+                      <IsiKotakTanggal iso={x.mulai} keadaan={keadaan} terpilih={on} />
+                    </label>
+                  );
+                })}
+              </div>
+              {minimal > 1 && <p className="mt-2 text-[12px] leading-4 text-redup">Angka di kotak: yang sudah join dari minimal {minimal} orang.</p>}
+            </div>
+            {j &&
+              (() => {
+                const keadaan = keadaanJadwal(minimal, j);
+                const rinci = [minimal > 1 ? teksJoin(j.terisi) : "", keadaan.kode !== "sedikit" && (minimal <= 1 || j.sisa <= SISA_DISEBUT) ? `sisa ${j.sisa} kursi` : "", hargaBeda ? `${rupiah(j.harga)} /orang` : ""].filter(Boolean);
+                return (
+                  <div className="mt-2.5 flex items-start justify-between gap-3 rounded-xl border border-toska-600/30 bg-white px-3.5 py-2.5">
+                    <span className="min-w-0">
+                      <span className="angka block text-[14.5px] font-semibold leading-5 text-tinta">{rentangHari(j.mulai, j.selesai)}</span>
+                      {rinci.length > 0 && <span className="angka mt-0.5 block text-[13px] leading-5 text-redup first-letter:uppercase">{rinci.join(" · ")}</span>}
+                    </span>
+                    <span className={cx(lencana(keadaan.nada), "mt-0.5 shrink-0")}>{keadaan.label}</span>
+                  </div>
+                );
+              })()}
+            {j && minimal > 1 && (
+              <p className="mt-2 text-[13px] leading-5 text-redup">
+                {keadaanJadwal(minimal, j).kode === "pasti"
+                  ? "Peserta minimalnya sudah terpenuhi, jadi keberangkatan ini pasti jalan."
+                  : batasHari > 0
+                    ? `Berangkat kalau ${minimal} peserta terkumpul paling lambat ${tanggalPanjang(tambahHari(j.mulai, -batasHari))}. Kalau tidak terpenuhi, keberangkatan dibatalkan dan pembayaranmu dikembalikan penuh.`
+                    : `Berangkat kalau ${minimal} peserta terkumpul.`}
+              </p>
+            )}
+          </>
         ) : (
           <p className="rounded-xl bg-kabut px-4 py-3 text-sm text-redup">Jadwal berikutnya segera diumumkan. Tanyakan lewat WhatsApp.</p>
         )}
