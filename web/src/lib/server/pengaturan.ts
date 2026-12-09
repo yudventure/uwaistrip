@@ -9,13 +9,15 @@ import { bacaJson, ubahJson } from "./simpanan";
  * Pengaturan situs dan bisnis (kontak, DP, rekening, teks beranda, FAQ) di
  * `pengaturan.json` folder data. Diubah dari dashboard → Website/Pengaturan.
  * Nilai yang belum pernah disimpan memakai bawaan di bawah; nomor WhatsApp awal
- * bisa diisi lewat WA_NOMOR.
+ * bisa diisi lewat WA_NOMOR, dan tanpa keduanya situs memakai WA_SEMENTARA.
  */
 const BERKAS = "pengaturan.json";
 
 export const NAMA_BRAND = "Uwais Raja Ampat Trip";
 export const TAGLINE = "Raja Ampat Seutuhnya.";
 export const PENDUKUNG = "Dari puncak karst hingga dasar laut, bersama Uwais.";
+/** Nomor WhatsApp sementara (nomor DAMPIER), dipakai selama nomor Uwais belum diisi di dashboard atau WA_NOMOR. */
+const WA_SEMENTARA = "6285190849237";
 
 export const BAWAAN: Pengaturan = {
   waNomor: "",
@@ -114,11 +116,11 @@ export async function simpanPengaturan(isian: Record<string, unknown>): Promise<
   return hasil;
 }
 
-/** Pengaturan untuk pengunjung: tanpa alamat email notifikasi, dengan WA dari env bila belum diisi. */
+/** Pengaturan untuk pengunjung: tanpa alamat email notifikasi, dengan WA dari env atau nomor sementara bila belum diisi. */
 export async function situs(): Promise<Situs> {
   const p = await bacaPengaturan();
   const { emailNotif: _e, ...aman } = p;
-  const wa = p.waNomor || env("WA_NOMOR").replace(/\D/g, "").replace(/^0/, "62");
+  const wa = p.waNomor || env("WA_NOMOR").replace(/\D/g, "").replace(/^0/, "62") || WA_SEMENTARA;
   return {
     ...aman,
     waNomor: wa,

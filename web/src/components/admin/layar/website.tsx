@@ -49,7 +49,7 @@ export default function Website() {
     <div>
       <KepalaLayar judul="Website" ket="Kontak, teks beranda, rekening, kebijakan, dan FAQ yang tampil di situs publik. Trip dan paket diubah dari menu Produk." aksi={<a className="text-sm font-bold text-navy-700 underline" href="/" target="_blank">Buka situs ↗</a>} />
       <fieldset disabled={!boleh} className="grid gap-6">
-        <Kartu judul="Kontak" ket="Nomor WhatsApp dipakai semua tombol “Pesan” di situs. Kosong = tombol diarahkan ke halaman kontak.">
+        <Kartu judul="Kontak" ket="Nomor WhatsApp dipakai semua tombol “Pesan” di situs. Kosong = situs memakai nomor sementara DAMPIER (+62 851-9084-9237).">
           <div className="grid gap-3 sm:grid-cols-2">
             <Bidang label="Nomor WhatsApp" ket="Format 62…, tanpa spasi. 08… otomatis diubah.">
               <input className={masukan} inputMode="tel" value={f.waNomor} onChange={(e) => setF({ ...f, waNomor: e.target.value })} placeholder="6281234567890" />
