@@ -38,7 +38,7 @@ function buka(judul: string, isi: string) {
   w.document.close();
 }
 
-const kepala = (judul: string, kanan: string) => `<header><div><img src="/brand/uwais-logo-utama.png" alt="Uwais Raja Ampat Trip"><p class="kecil" style="margin:8px 0 0">Raja Ampat Seutuhnya.</p></div><div class="kanan"><h1>${esc(judul)}</h1>${kanan}</div></header>`;
+const kepala = (judul: string, kanan: string) => `<header><div><img src="/brand/uwais-logo-terang.png" alt="Uwais Raja Ampat Trip"><p class="kecil" style="margin:8px 0 0">Raja Ampat Seutuhnya.</p></div><div class="kanan"><h1>${esc(judul)}</h1>${kanan}</div></header>`;
 
 export function cetakInvoice(p: Pesanan, bayar: Pembayaran[], s: Pengaturan, trip?: Trip) {
   const dp = nominalDp(p);

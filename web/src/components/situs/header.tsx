@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { cx, penuh, tombol, wadah } from "./gaya";
 import { Ikon, IkonWa } from "./ikon";
-import { LogoUtama } from "./logo";
+import { LogoEmblem } from "./logo";
 import { NAV } from "./nav";
 
 /**
@@ -42,7 +42,7 @@ export function Header({ waHref, waLuar }: { waHref: string; waLuar: boolean }) 
 
   return (
     <header className={cx("sticky top-0 z-40 transition-[background,box-shadow] duration-200", gulir || buka ? "bg-white shadow-[0_6px_20px_-14px_rgba(6,31,61,.4)]" : "bg-white")}>
-      <div className={cx(wadah, "grid min-h-[76px] grid-cols-[44px_1fr_44px] items-center gap-3 py-1.5 lg:min-h-[92px] lg:grid-cols-[auto_1fr_auto] lg:gap-8")}>
+      <div className={cx(wadah, "grid min-h-16 grid-cols-[44px_1fr_44px] items-center gap-3 py-1.5 lg:min-h-[84px] lg:grid-cols-[auto_1fr_auto] lg:gap-8")}>
         <button
           ref={tombolMenu}
           type="button"
@@ -54,8 +54,10 @@ export function Header({ waHref, waLuar }: { waHref: string; waLuar: boolean }) 
         >
           <Ikon nama={buka ? "x" : "menu"} ukuran={24} />
         </button>
-        <Link href="/" className="justify-self-center lg:justify-self-start" aria-label="Uwais Raja Ampat Trip — beranda">
-          <LogoUtama prioritas className="h-16 w-auto lg:h-[76px]" />
+        {/* Ponsel: tanpa logo di tengah (gaya aplikasi). Desktop: emblem U di kiri. */}
+        <span className="lg:hidden" aria-hidden="true" />
+        <Link href="/" className="hidden lg:block" aria-label="Uwais Raja Ampat Trip — beranda">
+          <LogoEmblem prioritas className="h-[60px] w-auto" />
         </Link>
         <nav aria-label="Menu utama" className="hidden justify-self-center lg:block">
           <ul className="flex gap-1">

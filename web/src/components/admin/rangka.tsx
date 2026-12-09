@@ -230,7 +230,7 @@ export function Rangka({ children }: { children: ReactNode }) {
             <Ikon d="M4 7h16M4 12h16M4 17h16" />
           </button>
           <a href="#ringkasan" className="flex shrink-0 items-center gap-3" aria-label="Uwais Raja Ampat Trip — ringkasan">
-            <img src="/brand/uwais-logo-utama-240.webp" alt="Uwais Raja Ampat Trip" width={240} height={225} className="h-14 w-auto" />
+            <img src="/brand/uwais-emblem-terang.webp" alt="Uwais Raja Ampat Trip" width={248} height={200} className="h-12 w-auto" />
             <span className="hidden border-l border-panel-garis pl-3 text-[11px] font-bold uppercase tracking-[0.2em] text-emas-700 xl:block">Dashboard trip</span>
           </a>
           <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2 sm:gap-3">

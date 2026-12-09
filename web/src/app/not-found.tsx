@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { LogoUtama } from "@/components/situs/logo";
+import { LogoEmblem } from "@/components/situs/logo";
 import { TidakAda } from "@/components/situs/tidak-ada";
 
 export const metadata: Metadata = { title: "Halaman tidak ditemukan", robots: { index: false } };
@@ -13,7 +13,7 @@ export default function TidakDitemukanGlobal() {
       <header className="border-b border-garis bg-white">
         <div className="mx-auto flex min-h-[72px] w-full max-w-[1200px] items-center px-5 sm:px-8">
           <Link href="/" aria-label="Uwais Raja Ampat Trip — beranda">
-            <LogoUtama className="h-14 w-auto" />
+            <LogoEmblem className="h-12 w-auto" />
           </Link>
         </div>
       </header>

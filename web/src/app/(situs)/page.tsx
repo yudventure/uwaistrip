@@ -3,7 +3,7 @@ import Link from "next/link";
 import { cx, lencana, wadah } from "@/components/situs/gaya";
 import { Ikon, IkonWa, type NamaIkon } from "@/components/situs/ikon";
 import { KartuFoto, namaPendek } from "@/components/situs/kartu-trip";
-import { LogoUtama } from "@/components/situs/logo";
+import { LogoLengkap } from "@/components/situs/logo";
 import { muatKatalog, muatSitus } from "@/components/situs/muat";
 import { berikutnya, bisaDipesan, hargaDari, jadwalTrip } from "@/components/situs/util-trip";
 import { atributLuar, tautanWa } from "@/components/situs/wa";
@@ -324,7 +324,7 @@ export default async function Beranda() {
       <section className="py-10 lg:py-16">
         <div className={wadah}>
           <div className="flex flex-col items-center rounded-[28px] bg-white px-5 py-8 text-center shadow-kartu ring-1 ring-black/5 lg:flex-row lg:gap-10 lg:px-12 lg:py-10 lg:text-left">
-            <LogoUtama className="h-32 w-auto lg:h-40" />
+            <LogoLengkap className="h-32 w-auto lg:h-40" />
             <div className="mt-4 flex-1 lg:mt-0">
               <h2 className="text-[24px] font-extrabold leading-8 text-navy-900 lg:text-[32px] lg:leading-10">
                 Raja Ampat, <span className="text-toska-600">bersama Uwais.</span>
