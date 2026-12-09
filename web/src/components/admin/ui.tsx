@@ -2,6 +2,8 @@
 
 import { cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
 
+import { Pilih, type ButirPilih, type PropPilih } from "../pilih";
+
 export const cx = (...k: (string | false | null | undefined)[]) => k.filter(Boolean).join(" ");
 
 export function Kartu({ children, className, judul, aksi, ket }: { children: ReactNode; className?: string; judul?: ReactNode; aksi?: ReactNode; ket?: ReactNode }) {
@@ -93,6 +95,13 @@ export const Pil = ({ nada = "netral", children, className }: { nada?: Nada; chi
 
 export const masukan =
   "w-full min-w-0 rounded-xl border border-panel-garis bg-white px-3.5 py-2.5 text-[15px] text-tinta outline-none transition placeholder:text-redup/60 focus:border-navy-700 focus:ring-2 focus:ring-navy-700/10 disabled:bg-panel-latar";
+
+/** Dropdown panel admin: bentuknya sama dengan isian lain, daftarnya bergaya brand (navy + emas). */
+export function Pilihan<T extends string = string>({ className, ...p }: Omit<PropPilih<T>, "nada">) {
+  return <Pilih nada="navy" {...p} className={cx(masukan, "data-[buka]:border-navy-700 data-[buka]:ring-2 data-[buka]:ring-navy-700/10", className)} />;
+}
+/** Butir dropdown dari peta { nilai: label } (mis. LABEL_SUMBER). */
+export const butirDari = <T extends string>(peta: Record<T, string>): ButirPilih<T>[] => (Object.entries(peta) as [T, string][]).map(([nilai, label]) => ({ nilai, label }));
 
 /** Satu isian berlabel. Label dan keterangan dihubungkan lewat id. */
 export function Bidang({ label, ket, children, className }: { label: string; ket?: ReactNode; children: ReactNode; className?: string }) {

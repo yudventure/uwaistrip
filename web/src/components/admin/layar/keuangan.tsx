@@ -11,7 +11,7 @@ import { useData } from "../data";
 import { LABEL_BIAYA } from "../laci-jadwal";
 import { LABEL_BAYAR } from "../laci-pesanan";
 import { sisaTagihan } from "../status";
-import { Angka, Bidang, Kartu, KepalaLayar, Kosong, KolomRupiah, masukan, Modal, Pil, Tombol, useToast } from "../ui";
+import { Angka, Bidang, butirDari, Kartu, KepalaLayar, Kosong, KolomRupiah, masukan, Modal, Pil, Pilihan, Tombol, useToast } from "../ui";
 
 function FormBiaya({ buka, tutup }: { buka: boolean; tutup: () => void }) {
   const { jadwal, trip1, muat } = useData();
@@ -50,26 +50,17 @@ function FormBiaya({ buka, tutup }: { buka: boolean; tutup: () => void }) {
           <input type="date" className={masukan} value={f.tanggal} onChange={(e) => setF({ ...f, tanggal: e.target.value })} />
         </Bidang>
         <Bidang label="Kategori">
-          <select className={masukan} value={f.kategori} onChange={(e) => setF({ ...f, kategori: e.target.value as KategoriBiaya })}>
-            {Object.entries(LABEL_BIAYA).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
+          <Pilihan nilai={f.kategori} ubah={(kategori) => setF({ ...f, kategori })} pilihan={butirDari(LABEL_BIAYA)} />
         </Bidang>
         <Bidang label="Jumlah">
           <KolomRupiah nilai={f.jumlah} kosongBoleh ubah={(n) => setF({ ...f, jumlah: n })} />
         </Bidang>
         <Bidang label="Untuk jadwal (opsional)" ket="Agar masuk laba-rugi per keberangkatan.">
-          <select className={masukan} value={f.keberangkatanId} onChange={(e) => setF({ ...f, keberangkatanId: e.target.value })}>
-            <option value="">Umum (tidak terkait jadwal)</option>
-            {pilihan.map((j) => (
-              <option key={j.id} value={j.id}>
-                {tanggal(j.mulai)} · {trip1(j.tripId)?.nama ?? "Trip"}
-              </option>
-            ))}
-          </select>
+          <Pilihan
+            nilai={f.keberangkatanId}
+            ubah={(keberangkatanId) => setF({ ...f, keberangkatanId })}
+            pilihan={[{ nilai: "", label: "Umum (tidak terkait jadwal)", garis: true }, ...pilihan.map((j) => ({ nilai: j.id, label: `${tanggal(j.mulai)} · ${trip1(j.tripId)?.nama ?? "Trip"}` }))]}
+          />
         </Bidang>
         <Bidang label="Catatan" className="sm:col-span-2">
           <input className={masukan} value={f.catatan} onChange={(e) => setF({ ...f, catatan: e.target.value })} placeholder="Mis. Speedboat Pak Yusuf, 2 hari" />
@@ -141,13 +132,7 @@ export default function Keuangan() {
         ket="Uang masuk dari pembayaran tamu, refund, dan pengeluaran operasional per bulan. Pembayaran dicatat dari laci pesanan."
         aksi={
           <div className="flex flex-wrap gap-2">
-            <select className={`${masukan} w-44!`} aria-label="Bulan" value={bulan} onChange={(e) => setBulan(e.target.value)}>
-              {daftarBulan.map((b) => (
-                <option key={b} value={b}>
-                  {labelBulan(b)}
-                </option>
-              ))}
-            </select>
+            <Pilihan className="w-44!" aria-label="Bulan" nilai={bulan} ubah={setBulan} pilihan={daftarBulan.map((b) => ({ nilai: b, label: labelBulan(b) }))} />
             <Tombol varian="garis" onClick={csv}>
               Unduh CSV
             </Tombol>

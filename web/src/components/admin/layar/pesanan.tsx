@@ -9,7 +9,7 @@ import { unduhCsv } from "../csv";
 import { useData } from "../data";
 import { LABEL_SUMBER } from "../laci-pesanan";
 import { aktif, NADA_STATUS, perluTindakan, sisaTagihan } from "../status";
-import { Kartu, KepalaLayar, Kosong, masukan, Pil, Tab, Tombol } from "../ui";
+import { Kartu, KepalaLayar, Kosong, masukan, Pil, Pilihan, Tab, Tombol } from "../ui";
 
 type Saring = "aktif" | StatusPesanan | "semua";
 
@@ -78,23 +78,26 @@ export default function DaftarPesanan() {
       </div>
       <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <input className={masukan} placeholder="Cari nama, kode, telepon, trip" value={cari} onChange={(e) => setCari(e.target.value)} aria-label="Cari pesanan" />
-        <select className={masukan} value={jenis} onChange={(e) => setJenis(e.target.value as typeof jenis)} aria-label="Jenis">
-          <option value="semua">Open & private</option>
-          <option value="open">Open trip</option>
-          <option value="private">Private trip</option>
-        </select>
-        <select className={masukan} value={idTrip} onChange={(e) => setIdTrip(e.target.value)} aria-label="Trip">
-          <option value="">Semua trip</option>
-          {trip.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.nama}
-            </option>
-          ))}
-        </select>
-        <select className={masukan} value={urut} onChange={(e) => setUrut(e.target.value as typeof urut)} aria-label="Urutkan">
-          <option value="masuk">Terbaru masuk</option>
-          <option value="berangkat">Tanggal berangkat</option>
-        </select>
+        <Pilihan
+          aria-label="Jenis"
+          nilai={jenis}
+          ubah={setJenis}
+          pilihan={[
+            { nilai: "semua", label: "Open & private" },
+            { nilai: "open", label: "Open trip" },
+            { nilai: "private", label: "Private trip" },
+          ]}
+        />
+        <Pilihan aria-label="Trip" nilai={idTrip} ubah={setIdTrip} pilihan={[{ nilai: "", label: "Semua trip", garis: true }, ...trip.map((t) => ({ nilai: t.id, label: t.nama }))]} />
+        <Pilihan
+          aria-label="Urutkan"
+          nilai={urut}
+          ubah={setUrut}
+          pilihan={[
+            { nilai: "masuk", label: "Terbaru masuk" },
+            { nilai: "berangkat", label: "Tanggal berangkat" },
+          ]}
+        />
       </div>
       {daftar.length === 0 ? (
         <Kosong judul="Tidak ada pesanan" isi={cari ? "Coba kata kunci lain atau ubah saringan." : "Pesanan dari website dan yang dicatat tim muncul di sini."} />

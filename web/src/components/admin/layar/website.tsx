@@ -6,7 +6,7 @@ import { bolehProduk } from "@/lib/peran";
 import type { Faq, Pengaturan, Rekening } from "@/lib/tipe";
 import { api, pesanGalat } from "../api";
 import { useData } from "../data";
-import { Bidang, Kartu, KepalaLayar, masukan, Tombol, useToast } from "../ui";
+import { Bidang, Kartu, KepalaLayar, masukan, Pilihan, Tombol, useToast } from "../ui";
 
 /** Kunci yang boleh diubah dari layar Website (developer, pemilik, admin). */
 const KUNCI = ["waNomor", "waTampil", "email", "instagram", "tiktok", "facebook", "youtube", "alamat", "area", "jam", "rekening", "kebijakanBatal", "kebijakanReschedule", "demo", "heroJudul", "heroLead", "tentang", "faq"] as const;
@@ -133,11 +133,7 @@ export default function Website() {
             {f.faq.map((q, i) => (
               <li key={i} className="grid gap-2 rounded-2xl bg-panel-latar p-3">
                 <div className="flex gap-2">
-                  <select className={`${masukan} w-40 shrink-0`} aria-label="Grup" value={q.grup} onChange={(e) => faq(i, { grup: e.target.value as Faq["grup"] })}>
-                    {GRUP_FAQ.map((g) => (
-                      <option key={g}>{g}</option>
-                    ))}
-                  </select>
+                  <Pilihan className="w-40 shrink-0" aria-label="Grup" nilai={q.grup} ubah={(grup) => faq(i, { grup })} pilihan={GRUP_FAQ.map((g) => ({ nilai: g, label: g }))} />
                   <input className={masukan} aria-label="Pertanyaan" placeholder="Pertanyaan" value={q.t} onChange={(e) => faq(i, { t: e.target.value })} />
                 </div>
                 <textarea className={`${masukan} min-h-20`} aria-label="Jawaban" placeholder="Jawaban" value={q.j} onChange={(e) => faq(i, { j: e.target.value })} />

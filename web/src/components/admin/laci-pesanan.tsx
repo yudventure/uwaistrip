@@ -9,7 +9,7 @@ import { api, pesanGalat } from "./api";
 import { useData } from "./data";
 import { cetakInvoice } from "./cetak";
 import { ALUR_OPEN, ALUR_PRIVATE, NADA_STATUS, nominalDp, perluTindakan, sisaTagihan } from "./status";
-import { Bidang, Kartu, KolomRupiah, Laci, masukan, Pil, Tombol, useToast } from "./ui";
+import { Bidang, butirDari, Kartu, KolomRupiah, Laci, masukan, Pil, Pilihan, Tombol, useToast } from "./ui";
 import { linkWa, templatWa } from "./wa";
 
 export const LABEL_SUMBER: Record<SumberPesanan, string> = {
@@ -282,20 +282,10 @@ function Bayar({ p, daftar, segarkan, boleh }: { p: Pesanan; daftar: Pembayaran[
             <input type="date" className={masukan} value={f.tanggal} onChange={(e) => setF({ ...f, tanggal: e.target.value })} />
           </Bidang>
           <Bidang label="Jenis">
-            <select className={masukan} value={f.jenis} onChange={(e) => setF({ ...f, jenis: e.target.value as JenisBayar })}>
-              {Object.entries(LABEL_BAYAR).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
-                </option>
-              ))}
-            </select>
+            <Pilihan nilai={f.jenis} ubah={(jenis) => setF({ ...f, jenis })} pilihan={butirDari(LABEL_BAYAR)} />
           </Bidang>
           <Bidang label="Metode">
-            <select className={masukan} value={f.metode} onChange={(e) => setF({ ...f, metode: e.target.value })}>
-              {["transfer", "tunai", "QRIS", "kartu", "lainnya"].map((m) => (
-                <option key={m}>{m}</option>
-              ))}
-            </select>
+            <Pilihan nilai={f.metode} ubah={(metode) => setF({ ...f, metode })} pilihan={["transfer", "tunai", "QRIS", "kartu", "lainnya"].map((m) => ({ nilai: m, label: m[0].toUpperCase() + m.slice(1) }))} />
           </Bidang>
           <Bidang label="Catatan" className="sm:col-span-2">
             <input className={masukan} placeholder="Mis. BCA a.n. pemesan, bukti di chat" value={f.catatan} onChange={(e) => setF({ ...f, catatan: e.target.value })} />
@@ -406,32 +396,27 @@ function FormUbah({ p, selesai }: { p: Pesanan; selesai: (disimpan: boolean) => 
         </Bidang>
         {p.jenis === "open" ? (
           <Bidang label="Jadwal" className="sm:col-span-2" ket="Memindahkan jadwal memeriksa sisa kursi di jadwal tujuan.">
-            <select className={masukan} value={f.keberangkatanId ?? ""} onChange={(e) => set("keberangkatanId", e.target.value || null)}>
-              {pilihanJadwal.map((j) => (
-                <option key={j.id} value={j.id}>
-                  {trip1(j.tripId)?.nama ?? "Trip"} · {rentangTanggal(j.mulai, j.selesai)} · sisa {j.sisa}
-                </option>
-              ))}
-            </select>
+            <Pilihan
+              nilai={f.keberangkatanId ?? ""}
+              ubah={(v) => set("keberangkatanId", v || null)}
+              kosong="Pilih jadwal"
+              pilihan={pilihanJadwal.map((j) => {
+                const label = `${trip1(j.tripId)?.nama ?? "Trip"} · ${rentangTanggal(j.mulai, j.selesai)}`;
+                return { nilai: j.id, label, ket: `sisa ${j.sisa}`, pendek: `${label} · sisa ${j.sisa}` };
+              })}
+            />
           </Bidang>
         ) : (
           <>
             <Bidang label="Paket" className="sm:col-span-2">
-              <select
-                className={masukan}
-                value={f.paketId ?? ""}
-                onChange={(e) => {
-                  const pk = paket.find((x) => x.id === e.target.value);
-                  setF((x) => ({ ...x, paketId: e.target.value || null, judul: pk?.nama ?? x.judul }));
+              <Pilihan
+                nilai={f.paketId ?? ""}
+                ubah={(v) => {
+                  const pk = paket.find((x) => x.id === v);
+                  setF((x) => ({ ...x, paketId: v || null, judul: pk?.nama ?? x.judul }));
                 }}
-              >
-                <option value="">— Tanpa paket (rute khusus) —</option>
-                {paket.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.nama}
-                  </option>
-                ))}
-              </select>
+                pilihan={[{ nilai: "", label: "Tanpa paket (rute khusus)", garis: true }, ...paket.map((x) => ({ nilai: x.id, label: x.nama }))]}
+              />
             </Bidang>
             <Bidang label="Judul trip" className="sm:col-span-2">
               <input className={masukan} value={f.judul} onChange={(e) => set("judul", e.target.value)} placeholder="Mis. Private Trip Keluarga 4H3M Wayag" />
@@ -448,13 +433,7 @@ function FormUbah({ p, selesai }: { p: Pesanan; selesai: (disimpan: boolean) => 
           <input type="number" min={1} className={masukan} value={f.pax} onChange={(e) => set("pax", Math.max(1, Number(e.target.value) || 1))} />
         </Bidang>
         <Bidang label="Sumber">
-          <select className={masukan} value={f.sumber} onChange={(e) => set("sumber", e.target.value as SumberPesanan)}>
-            {Object.entries(LABEL_SUMBER).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
+          <Pilihan nilai={f.sumber} ubah={(v) => set("sumber", v)} pilihan={butirDari(LABEL_SUMBER)} />
         </Bidang>
         {rp && (
           <>
@@ -541,11 +520,16 @@ function DaftarPeserta({ p, awal, boleh, segarkan }: { p: Pesanan; awal: Peserta
                 <span className="hidden sm:block" />
                 <div className="grid grid-cols-[1fr_5.5rem] gap-2">
                   <input className={masukan} placeholder="No. KTP/paspor" aria-label={`Identitas peserta ${i + 1}`} value={x.identitas} onChange={(e) => ubah(i, "identitas", e.target.value)} />
-                  <select className={masukan} aria-label={`Jenis kelamin peserta ${i + 1}`} value={x.kelamin} onChange={(e) => ubah(i, "kelamin", e.target.value)}>
-                    <option value="">L/P</option>
-                    <option value="L">L</option>
-                    <option value="P">P</option>
-                  </select>
+                  <Pilihan
+                    aria-label={`Jenis kelamin peserta ${i + 1}`}
+                    nilai={x.kelamin}
+                    ubah={(v) => ubah(i, "kelamin", v)}
+                    pilihan={[
+                      { nilai: "", label: "Belum diisi", pendek: "L/P" },
+                      { nilai: "L", label: "Laki-laki", pendek: "L" },
+                      { nilai: "P", label: "Perempuan", pendek: "P" },
+                    ]}
+                  />
                 </div>
                 <div className="grid grid-cols-[9.5rem_1fr_auto] gap-2">
                   <input type="date" className={masukan} aria-label={`Tanggal lahir peserta ${i + 1}`} value={x.lahir ?? ""} onChange={(e) => ubah(i, "lahir", e.target.value)} />

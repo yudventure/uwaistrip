@@ -9,7 +9,7 @@ import { api, pesanGalat } from "./api";
 import { cetakManifest } from "./cetak";
 import { useData } from "./data";
 import { NADA_STATUS } from "./status";
-import { BilahKursi, Bidang, Kartu, KolomRupiah, Laci, masukan, Modal, Pil, Tombol, useToast } from "./ui";
+import { BilahKursi, Bidang, butirDari, Kartu, KolomRupiah, Laci, masukan, Modal, Pil, Pilihan, Tombol, useToast } from "./ui";
 
 export const LABEL_STATUS_JADWAL: Record<StatusKeberangkatan, string> = { buka: "Buka", tutup: "Ditutup", batal: "Batal", selesai: "Selesai" };
 export const NADA_JADWAL = { buka: "hijau", tutup: "kuning", batal: "merah", selesai: "netral" } as const;
@@ -69,22 +69,18 @@ export function FormJadwal({ awal, buka, tutup }: { awal: Partial<Keberangkatan>
     >
       <div className="grid gap-3 sm:grid-cols-2">
         <Bidang label="Trip" className="sm:col-span-2">
-          <select
-            className={masukan}
-            value={f.tripId ?? ""}
+          <Pilihan
+            nilai={f.tripId ?? ""}
             disabled={!!f.id}
-            onChange={(e) => {
-              const tt = trip.find((x) => x.id === e.target.value);
-              setF({ ...f, tripId: e.target.value, kuota: f.kuota ?? tt?.kuota, selesai: f.mulai && tt ? tambahHari(f.mulai, tt.hari - 1) : f.selesai });
+            ubah={(tripId) => {
+              const tt = trip.find((x) => x.id === tripId);
+              setF({ ...f, tripId, kuota: f.kuota ?? tt?.kuota, selesai: f.mulai && tt ? tambahHari(f.mulai, tt.hari - 1) : f.selesai });
             }}
-          >
-            <option value="">— Pilih trip —</option>
-            {trip.map((x) => (
-              <option key={x.id} value={x.id}>
-                {x.nama} ({durasiPendek(x.hari, x.malam)})
-              </option>
-            ))}
-          </select>
+            pilihan={[
+              { nilai: "", label: "Pilih trip" },
+              ...trip.map((x) => ({ nilai: x.id, label: x.nama, ket: durasiPendek(x.hari, x.malam), pendek: `${x.nama} (${durasiPendek(x.hari, x.malam)})` })),
+            ]}
+          />
         </Bidang>
         <Bidang label="Berangkat">
           <input type="date" className={masukan} value={f.mulai ?? ""} onChange={(e) => setF({ ...f, mulai: e.target.value, selesai: t && e.target.value ? tambahHari(e.target.value, t.hari - 1) : f.selesai })} />
@@ -99,13 +95,7 @@ export function FormJadwal({ awal, buka, tutup }: { awal: Partial<Keberangkatan>
           <KolomRupiah nilai={f.harga ?? null} kosongBoleh ubah={(n) => setF({ ...f, harga: n })} />
         </Bidang>
         <Bidang label="Status" ket="Ditutup: tampil di situs tapi tidak bisa dipesan. Batal/Selesai: tidak tampil.">
-          <select className={masukan} value={f.status ?? "buka"} onChange={(e) => setF({ ...f, status: e.target.value as StatusKeberangkatan })}>
-            {Object.entries(LABEL_STATUS_JADWAL).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
+          <Pilihan nilai={f.status ?? "buka"} ubah={(status) => setF({ ...f, status })} pilihan={butirDari(LABEL_STATUS_JADWAL)} />
         </Bidang>
         <Bidang label="Catatan tim">
           <input className={masukan} value={f.catatan ?? ""} onChange={(e) => setF({ ...f, catatan: e.target.value })} placeholder="Mis. kapal: KM Bintang Laut" />
@@ -286,13 +276,7 @@ export default function LaciJadwal() {
             {bolehBayar(akun.peran) && (
               <div className="mt-4 grid gap-3 rounded-2xl border border-dashed border-panel-garis p-4 sm:grid-cols-2">
                 <Bidang label="Kategori">
-                  <select className={masukan} value={b.kategori} onChange={(e) => setB({ ...b, kategori: e.target.value as KategoriBiaya })}>
-                    {Object.entries(LABEL_BIAYA).map(([k, v]) => (
-                      <option key={k} value={k}>
-                        {v}
-                      </option>
-                    ))}
-                  </select>
+                  <Pilihan nilai={b.kategori} ubah={(kategori) => setB({ ...b, kategori })} pilihan={butirDari(LABEL_BIAYA)} />
                 </Bidang>
                 <Bidang label="Jumlah">
                   <KolomRupiah nilai={b.jumlah} kosongBoleh ubah={(n) => setB({ ...b, jumlah: n })} />

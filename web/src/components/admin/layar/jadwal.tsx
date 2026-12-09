@@ -7,7 +7,7 @@ import { bolehProduk, lihatRupiah } from "@/lib/peran";
 import type { Keberangkatan } from "@/lib/tipe";
 import { useData } from "../data";
 import { FormJadwal, LABEL_STATUS_JADWAL, NADA_JADWAL } from "../laci-jadwal";
-import { BilahKursi, Kartu, KepalaLayar, Kosong, masukan, Pil, Tab, Tombol } from "../ui";
+import { BilahKursi, Kartu, KepalaLayar, Kosong, Pil, Pilihan, Tab, Tombol } from "../ui";
 
 export default function Jadwal() {
   const { jadwal, trip, trip1, bukaJadwal, akun, pesertaDari, pesananJadwal } = useData();
@@ -44,14 +44,7 @@ export default function Jadwal() {
             { id: "lewat", label: "Sudah lewat" },
           ]}
         />
-        <select className={`${masukan} w-auto min-w-56`} value={idTrip} onChange={(e) => setIdTrip(e.target.value)} aria-label="Saring trip">
-          <option value="">Semua trip</option>
-          {trip.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.nama}
-            </option>
-          ))}
-        </select>
+        <Pilihan className="w-auto min-w-56" aria-label="Saring trip" nilai={idTrip} ubah={setIdTrip} pilihan={[{ nilai: "", label: "Semua trip", garis: true }, ...trip.map((t) => ({ nilai: t.id, label: t.nama }))]} />
         <span className="flex items-center gap-3 text-xs text-redup">
           <span className="flex items-center gap-1.5">
             <span className="size-2.5 rounded-full bg-navy-700" /> sudah DP

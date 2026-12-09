@@ -7,7 +7,7 @@ import type { SumberPesanan } from "@/lib/tipe";
 import { unduhCsv } from "../csv";
 import { useData } from "../data";
 import { LABEL_SUMBER } from "../laci-pesanan";
-import { Angka, Kartu, KepalaLayar, Kosong, masukan, Tombol } from "../ui";
+import { Angka, Kartu, KepalaLayar, Kosong, Pilihan, Tombol } from "../ui";
 
 const BERHASIL = ["dp", "lunas", "selesai"];
 
@@ -98,11 +98,7 @@ export default function Laporan() {
         ket="Pesanan dihitung per bulan keberangkatan, hanya yang sudah DP, lunas, atau selesai. Uang masuk dan pengeluaran per tanggal transaksi."
         aksi={
           <div className="flex gap-2">
-            <select className={`${masukan} w-44!`} aria-label="Tahun" value={tahun} onChange={(e) => setTahun(e.target.value)}>
-              {daftarTahun.map((t) => (
-                <option key={t}>{t}</option>
-              ))}
-            </select>
+            <Pilihan className="w-44!" aria-label="Tahun" nilai={tahun} ubah={setTahun} pilihan={daftarTahun.map((t) => ({ nilai: t, label: t }))} />
             <Tombol varian="garis" onClick={csv}>
               Unduh CSV
             </Tombol>

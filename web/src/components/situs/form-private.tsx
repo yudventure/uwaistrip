@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 
 import { tambahHari, tanggalPanjang, waLink } from "@/lib/format";
+import { Pilih } from "../pilih";
 import { cx, label, masukan, penuh, tombol } from "./gaya";
 import { Ikon, IkonWa } from "./ikon";
 
@@ -291,11 +292,13 @@ export function FormPrivate({ paket, waNomor, dpPersen }: { paket: PaketForm[]; 
               <label htmlFor={`${id}-anggaran`} className={label}>
                 Perkiraan anggaran
               </label>
-              <select id={`${id}-anggaran`} className={masukan} value={f.anggaran} onChange={(e) => setF({ ...f, anggaran: e.target.value })}>
-                {ANGGARAN.map((a) => (
-                  <option key={a}>{a}</option>
-                ))}
-              </select>
+              <Pilih
+                id={`${id}-anggaran`}
+                nilai={f.anggaran}
+                ubah={(anggaran) => setF({ ...f, anggaran })}
+                pilihan={ANGGARAN.map((a) => ({ nilai: a, label: a }))}
+                className={cx(masukan, "data-[buka]:border-laguna-600 data-[buka]:ring-2 data-[buka]:ring-laguna-600/25")}
+              />
             </div>
           </div>
         )}

@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 
 import { kunciBulan, labelBulan, labelBulanPendek } from "@/lib/format";
 import type { Keberangkatan, Trip } from "@/lib/tipe";
+import { Pilih } from "../pilih";
 import { cx } from "./gaya";
 import { Ikon, type NamaIkon } from "./ikon";
 import { KartuBermalam, KartuOneDay, namaPendek } from "./kartu-trip";
@@ -41,29 +42,24 @@ function KartuBerbulan({ trip, jadwal, demo, bulanAwal }: Butir & { demo: boolea
   const bulan = daftarBulan.includes(pilihan) ? pilihan : "";
   const tampil = bulan ? jadwal.filter((k) => kunciBulan(k.mulai) === bulan) : jadwal;
 
-  // Dropdown bawaan browser: di ponsel memakai pemilih sistem. Hurufnya 16px di layar
-  // sentuh supaya Safari iOS tidak memperbesar halaman saat dropdown dibuka.
+  const jumlah = (n: number) => `${n} tanggal`;
+  // "relative z-[2]": tombolnya harus di atas tautan yang membentang ke seluruh kartu.
   const pilihBulan = daftarBulan.length > 1 && (
     <>
-      <span className="relative z-[2] inline-flex">
-        <select
-          value={bulan}
-          onChange={(e) => setPilihan(e.target.value)}
-          aria-label={`Bulan berangkat ${namaPendek(trip.nama)}`}
-          className={cx(
-            "h-10 appearance-none rounded-full border bg-white pl-3.5 pr-9 text-[16px] font-semibold leading-none transition-colors hover:border-toska-600 lg:h-9 lg:text-[14px]",
-            bulan ? "border-toska-600 text-toska-700" : "border-garis text-tinta",
-          )}
-        >
-          <option value="">Semua bulan</option>
-          {daftarBulan.map((b) => (
-            <option key={b} value={b}>
-              {labelBulanPendek(b)}
-            </option>
-          ))}
-        </select>
-        <Ikon nama="chevron" ukuran={16} className={cx("pointer-events-none absolute right-3 top-1/2 -translate-y-1/2", bulan ? "text-toska-700" : "text-redup")} />
-      </span>
+      <Pilih
+        nilai={bulan}
+        ubah={setPilihan}
+        aria-label={`Bulan berangkat ${namaPendek(trip.nama)}`}
+        lebarMin={248}
+        pilihan={[
+          { nilai: "", label: "Semua bulan", ket: jumlah(jadwal.length), garis: true },
+          ...daftarBulan.map((b) => ({ nilai: b, label: labelBulan(b), pendek: labelBulanPendek(b), ket: jumlah(jadwal.filter((k) => kunciBulan(k.mulai) === b).length) })),
+        ]}
+        className={cx(
+          "relative z-[2] h-10 min-w-[9.25rem] rounded-full border bg-white pl-4 pr-3 text-[14px] font-semibold transition-[border-color,box-shadow] hover:border-toska-600 data-[buka]:border-toska-600 data-[buka]:ring-4 data-[buka]:ring-toska-500/15 lg:h-9",
+          bulan ? "border-toska-600 text-toska-700" : "border-garis text-tinta",
+        )}
+      />
       <p className="sr-only" aria-live="polite">
         {bulan ? `${tampil.length} tanggal berangkat di ${labelBulan(bulan)}` : `${tampil.length} tanggal berangkat`}
       </p>

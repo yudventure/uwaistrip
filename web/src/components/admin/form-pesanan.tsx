@@ -7,7 +7,7 @@ import type { SumberPesanan } from "@/lib/tipe";
 import { api, pesanGalat } from "./api";
 import { useData } from "./data";
 import { LABEL_SUMBER } from "./laci-pesanan";
-import { Bidang, KolomRupiah, masukan, Modal, Tab, Tombol, useToast } from "./ui";
+import { Bidang, butirDari, KolomRupiah, masukan, Modal, Pilihan, Tab, Tombol, useToast } from "./ui";
 
 /** Mencatat pesanan yang masuk lewat WhatsApp, Instagram, telepon, atau agen. */
 export default function FormPesanan() {
@@ -109,26 +109,26 @@ export default function FormPesanan() {
         <div className="grid gap-3 sm:grid-cols-2">
           {f.jenis === "open" ? (
             <Bidang label="Jadwal keberangkatan" className="sm:col-span-2" ket={j ? `Sisa ${j.sisa} dari ${j.kuota} kursi · ${rupiah(hargaJ)}/orang` : "Hanya jadwal berstatus Buka yang tampil."}>
-              <select className={masukan} value={f.keberangkatanId} onChange={(e) => setF({ ...f, keberangkatanId: e.target.value })}>
-                <option value="">— Pilih jadwal —</option>
-                {pilihanJadwal.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {trip1(x.tripId)?.nama ?? "Trip"} · {rentangTanggal(x.mulai, x.selesai)} · sisa {x.sisa}
-                  </option>
-                ))}
-              </select>
+              <Pilihan
+                nilai={f.keberangkatanId}
+                ubah={(keberangkatanId) => setF({ ...f, keberangkatanId })}
+                pilihan={[
+                  { nilai: "", label: "Pilih jadwal" },
+                  ...pilihanJadwal.map((x) => {
+                    const label = `${trip1(x.tripId)?.nama ?? "Trip"} · ${rentangTanggal(x.mulai, x.selesai)}`;
+                    return { nilai: x.id, label, ket: `sisa ${x.sisa}`, pendek: `${label} · sisa ${x.sisa}` };
+                  }),
+                ]}
+              />
             </Bidang>
           ) : (
             <>
               <Bidang label="Paket" className="sm:col-span-2">
-                <select className={masukan} value={f.paketId} onChange={(e) => setF({ ...f, paketId: e.target.value, judul: paket.find((x) => x.id === e.target.value)?.nama ?? f.judul })}>
-                  <option value="">— Rute khusus —</option>
-                  {paket.map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.nama}
-                    </option>
-                  ))}
-                </select>
+                <Pilihan
+                  nilai={f.paketId}
+                  ubah={(paketId) => setF({ ...f, paketId, judul: paket.find((x) => x.id === paketId)?.nama ?? f.judul })}
+                  pilihan={[{ nilai: "", label: "Rute khusus", garis: true }, ...paket.map((x) => ({ nilai: x.id, label: x.nama }))]}
+                />
               </Bidang>
               <Bidang label="Judul trip" className="sm:col-span-2">
                 <input className={masukan} value={f.judul} onChange={(e) => setF({ ...f, judul: e.target.value })} placeholder="Mis. Private Trip Keluarga 4H3M" />
@@ -151,13 +151,7 @@ export default function FormPesanan() {
             <input type="number" min={1} className={masukan} value={f.pax} onChange={(e) => setF({ ...f, pax: Math.max(1, Number(e.target.value) || 1) })} />
           </Bidang>
           <Bidang label="Sumber">
-            <select className={masukan} value={f.sumber} onChange={(e) => setF({ ...f, sumber: e.target.value as SumberPesanan })}>
-              {Object.entries(LABEL_SUMBER).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
-                </option>
-              ))}
-            </select>
+            <Pilihan nilai={f.sumber} ubah={(sumber) => setF({ ...f, sumber })} pilihan={butirDari(LABEL_SUMBER)} />
           </Bidang>
           <Bidang label="Harga per orang" ket={f.jenis === "open" ? "Kosongkan untuk memakai harga jadwal." : "Boleh dikosongkan dulu sampai penawaran siap."}>
             <KolomRupiah nilai={f.hargaPerOrang} kosongBoleh ubah={(n) => setF({ ...f, hargaPerOrang: n })} placeholder={hargaJ ? new Intl.NumberFormat("id-ID").format(hargaJ) : ""} />

@@ -94,6 +94,11 @@ details > summary { list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
 details[open] .putar { transform: rotate(180deg); }
 
+/* Dropdown brand (components/pilih.tsx): daftar muncul halus dari arah tombolnya. */
+.pilih-panel { transform-origin: top left; animation: pilih-muncul 0.16s cubic-bezier(0.2, 0.8, 0.2, 1); scrollbar-width: thin; scrollbar-color: var(--color-garis) transparent; -webkit-tap-highlight-color: transparent; }
+.pilih-panel[data-arah="atas"] { --pilih-geser: 6px; transform-origin: bottom left; }
+@keyframes pilih-muncul { from { opacity: 0; transform: translateY(var(--pilih-geser, -6px)) scale(0.98); } }
+
 /* Cetak manifest dan invoice dari dashboard */
 @media print {
   .tanpa-cetak { display: none !important; }
