@@ -220,7 +220,7 @@ export default async function Beranda() {
       </section>
 
       {/* ───────── Jadwal terdekat ───────── */}
-      <section aria-labelledby="judul-jadwal" className="bg-kabut py-10 lg:py-16">
+      <section aria-labelledby="judul-jadwal" className="pb-10 lg:pb-16">
         <div className={wadah}>
           <JudulBagian id="judul-jadwal" judul="Jadwal terdekat" sub="Sisa kursi diperbarui saat uang muka diterima." href="/open-trip" tautan="Semua jadwal" />
           {terdekat.length ? (
@@ -268,7 +268,7 @@ export default async function Beranda() {
       </section>
 
       {/* ───────── Kenapa Uwais ───────── */}
-      <section aria-labelledby="judul-alasan" className="py-10 lg:py-16">
+      <section aria-labelledby="judul-alasan" className="pb-10 lg:pb-16">
         <div className={wadah}>
           <JudulBagian id="judul-alasan" judul="Kenapa jalan bareng Uwais" sub={s.pendukung} />
           <ul className="mt-5 grid grid-cols-2 gap-3 lg:mt-7 lg:grid-cols-4 lg:gap-5">
