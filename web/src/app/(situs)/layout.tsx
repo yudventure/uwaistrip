@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-import { FabWa } from "@/components/situs/fab-wa";
 import { Footer } from "@/components/situs/footer";
 import { Header } from "@/components/situs/header";
 import { muatKatalog, muatSitus } from "@/components/situs/muat";
@@ -35,7 +34,6 @@ export default async function LayoutSitus({ children }: { children: React.ReactN
         {children}
       </main>
       <Footer s={s} demo={demo} />
-      <FabWa href={wa.href} luar={wa.luar} />
       <TabBawah waHref={wa.href} waLuar={wa.luar} />
     </div>
   );

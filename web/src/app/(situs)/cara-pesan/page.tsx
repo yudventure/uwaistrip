@@ -110,10 +110,16 @@ export default async function HalamanCaraPesan() {
             <p className="mt-4 text-[15px] leading-6 text-tinta">
               Bila laut terlalu berombak, kami memindahkan rute ke sisi yang lebih tenang atau menggeser urutan kunjungan. Keselamatan peserta selalu didahulukan.
             </p>
-            <Link href="/faq" className="mt-5 inline-flex min-h-11 items-center gap-1.5 font-semibold text-navy-700 underline underline-offset-4">
-              Pertanyaan lain
-              <Ikon nama="arrow" ukuran={16} />
-            </Link>
+            <div className="mt-5 flex flex-wrap gap-x-6">
+              <Link href="/kebijakan-refund-reschedule" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-navy-700 underline underline-offset-4">
+                Kebijakan refund & reschedule
+                <Ikon nama="arrow" ukuran={16} />
+              </Link>
+              <Link href="/faq" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-navy-700 underline underline-offset-4">
+                Pertanyaan lain
+                <Ikon nama="arrow" ukuran={16} />
+              </Link>
+            </div>
           </div>
         </div>
       </section>

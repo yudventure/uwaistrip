@@ -3,7 +3,7 @@ import { bacaPengaturan, simpanPengaturan } from "@/lib/server/pengaturan";
 import { badan, gagal, ok, wajib } from "@/lib/server/rute";
 
 /** Kolom yang boleh diubah lewat layar Website (admin) dan Pengaturan (pengelola sistem). */
-const WEBSITE = ["waNomor", "waTampil", "email", "instagram", "tiktok", "facebook", "youtube", "alamat", "area", "jam", "heroJudul", "heroLead", "tentang", "faq", "demo", "rekening", "kebijakanBatal"];
+const WEBSITE = ["waNomor", "waTampil", "email", "instagram", "tiktok", "facebook", "youtube", "alamat", "area", "jam", "heroJudul", "heroLead", "tentang", "faq", "demo", "rekening", "kebijakanBatal", "kebijakanReschedule"];
 const SISTEM = ["dpPersen", "pelunasanHari", "emailNotif"];
 
 export async function GET() {

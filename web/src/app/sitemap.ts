@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [s, k, h] = await Promise.all([situs(), katalogPublik(), headers()]);
   const dasar = s.url || `https://${h.get("x-forwarded-host") ?? h.get("host") ?? "localhost"}`;
-  const statis = ["", "/open-trip", "/private-trip", "/panduan", "/cara-pesan", "/tentang", "/faq"].map((p) => ({
+  const statis = ["", "/open-trip", "/private-trip", "/panduan", "/cara-pesan", "/tentang", "/faq", "/kebijakan-privasi", "/kebijakan-refund-reschedule"].map((p) => ({
     url: `${dasar}${p}`,
     changeFrequency: "weekly" as const,
     priority: p === "" ? 1 : 0.7,

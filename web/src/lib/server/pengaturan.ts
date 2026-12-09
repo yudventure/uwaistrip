@@ -33,6 +33,8 @@ export const BAWAAN: Pengaturan = {
   rekening: [],
   kebijakanBatal:
     "Pembatalan lebih dari 30 hari sebelum berangkat: uang muka bisa dipindah ke jadwal lain. Kurang dari itu, uang muka tidak dapat dikembalikan.",
+  kebijakanReschedule:
+    "Ganti jadwal bisa diajukan lebih dari 30 hari sebelum berangkat, ke keberangkatan lain yang kursinya masih tersedia. Uang muka yang sudah dibayar dipindahkan ke jadwal baru.",
   demo: true,
   heroJudul: "Raja Ampat Seutuhnya",
   heroLead: "Dari puncak karst hingga dasar laut — berangkat bareng di open trip, atau atur sendiri lewat private trip bersama pemandu lokal Uwais.",
@@ -84,6 +86,7 @@ export function rapikanPengaturan(o: Record<string, unknown>, lama: Pengaturan):
     pelunasanHari: ada("pelunasanHari") ? rapiAngka(o.pelunasanHari, lama.pelunasanHari, 0, 90) : lama.pelunasanHari,
     rekening: rek,
     kebijakanBatal: ada("kebijakanBatal") ? rapiTeks(o.kebijakanBatal, "", 1200) : lama.kebijakanBatal,
+    kebijakanReschedule: ada("kebijakanReschedule") ? rapiTeks(o.kebijakanReschedule, "", 1200) : lama.kebijakanReschedule,
     demo: ada("demo") ? o.demo === true : lama.demo,
     heroJudul: ada("heroJudul") ? rapiTeks(o.heroJudul, BAWAAN.heroJudul, 80) || BAWAAN.heroJudul : lama.heroJudul,
     heroLead: ada("heroLead") ? rapiTeks(o.heroLead, BAWAAN.heroLead, 300) || BAWAAN.heroLead : lama.heroLead,

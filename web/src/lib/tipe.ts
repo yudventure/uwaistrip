@@ -132,6 +132,8 @@ export type Pengaturan = {
   pelunasanHari: number;
   rekening: Rekening[];
   kebijakanBatal: string;
+  /** Aturan ganti jadwal, tampil di halaman Kebijakan Refund & Reschedule. */
+  kebijakanReschedule: string;
   /** Tampilkan pita "pratinjau" dan label "Ganti dengan foto asli". */
   demo: boolean;
   heroJudul: string;

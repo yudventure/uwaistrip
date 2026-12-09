@@ -9,12 +9,11 @@ import { akunSosial } from "./sosial";
 import { atributLuar, tautanWa } from "./wa";
 
 export function Footer({ s, demo }: { s: Situs; demo: boolean }) {
-  const wa = tautanWa(s);
+  const wa = tautanWa(s, "Halo Uwais, saya mau tanya soal trip Raja Ampat.");
   const tahun = new Date().getFullYear();
   // Selama pratinjau, akun yang belum diisi tetap tampil dan mengarah ke blok kontak.
   const sosial = akunSosial(s).filter((a) => a.href || demo);
   const info: { ikon: React.ReactNode; isi: React.ReactNode }[] = [];
-  if (s.waNomor) info.push({ ikon: <Ikon nama="phone" ukuran={18} />, isi: <span>{s.waTampil}</span> });
   if (s.alamat || s.area) info.push({ ikon: <Ikon nama="pin" ukuran={18} />, isi: <span>{s.alamat || s.area}</span> });
   if (s.jam) info.push({ ikon: <Ikon nama="clock" ukuran={18} />, isi: <span>{s.jam}</span> });
   const pil = "inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full px-5 text-[15px] font-bold transition-colors";
@@ -42,9 +41,10 @@ export function Footer({ s, demo }: { s: Situs; demo: boolean }) {
         <div className="md:col-span-2 lg:col-span-1">
           <p className="text-sm font-bold uppercase tracking-[.14em] text-white">Hubungi kami</p>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row lg:max-w-xs lg:flex-col">
-            <a href={wa.href} {...atributLuar(wa.luar)} className={cx(pil, "bg-wa text-white hover:bg-white hover:text-navy-900")}>
+            <a href={wa.href} {...atributLuar(wa.luar)} aria-label={s.waNomor ? `Chat WhatsApp ${s.waTampil}` : undefined} className={cx(pil, "bg-wa text-white hover:bg-white hover:text-navy-900")}>
               <IkonWa ukuran={20} />
-              Chat WhatsApp
+              {/* Nomor tampil di tombol dan langsung membuka WhatsApp; sebelum diisi, tombol menuju blok kontak. */}
+              {s.waNomor ? <span className="angka">{s.waTampil}</span> : "Chat WhatsApp"}
             </a>
             {s.email && (
               <a href={`mailto:${s.email}`} className={cx(pil, "bg-white/10 text-white ring-1 ring-inset ring-white/20 hover:bg-white hover:text-navy-900")}>
@@ -82,18 +82,29 @@ export function Footer({ s, demo }: { s: Situs; demo: boolean }) {
           )}
         </div>
       </div>
-      <div className="border-t border-white/10">
-        <div className={cx(wadah, "flex flex-col gap-2 py-6 text-[13px] sm:flex-row sm:items-center sm:justify-between")}>
+      <div className="border-t border-white/10 text-[13px]">
+        <div className={cx(wadah, "flex flex-col gap-3 pt-6 md:flex-row md:items-center md:justify-between")}>
           <p>
             © {tahun} {s.nama}. Raja Ampat, bersama Uwais.
           </p>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-            {demo && <p>Versi pratinjau — harga, jadwal, dan kontak masih contoh.</p>}
-            <p>Foto Piaynemo: peter harris (CC0, Wikimedia Commons)</p>
-            <Link href="/kelola" className="hover:text-white hover:underline" rel="nofollow">
-              Masuk tim
-            </Link>
-          </div>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+            <li>
+              <Link href="/kebijakan-privasi" className="hover:text-white hover:underline">
+                Kebijakan Privasi
+              </Link>
+            </li>
+            <li>
+              <Link href="/kebijakan-refund-reschedule" className="hover:text-white hover:underline">
+                Kebijakan Refund & Reschedule
+              </Link>
+            </li>
+          </ul>
+        </div>
+        <div className={cx(wadah, "pb-6 pt-4")}>
+          <Link href="/kelola" rel="nofollow" className="inline-flex min-h-8 items-center gap-1.5 font-semibold hover:text-white hover:underline">
+            <Ikon nama="lock" ukuran={14} />
+            Operator Sign In
+          </Link>
         </div>
       </div>
     </footer>

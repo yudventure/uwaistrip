@@ -9,7 +9,7 @@ import { useData } from "../data";
 import { Bidang, Kartu, KepalaLayar, masukan, Tombol, useToast } from "../ui";
 
 /** Kunci yang boleh diubah dari layar Website (developer, pemilik, admin). */
-const KUNCI = ["waNomor", "waTampil", "email", "instagram", "tiktok", "facebook", "youtube", "alamat", "area", "jam", "rekening", "kebijakanBatal", "demo", "heroJudul", "heroLead", "tentang", "faq"] as const;
+const KUNCI = ["waNomor", "waTampil", "email", "instagram", "tiktok", "facebook", "youtube", "alamat", "area", "jam", "rekening", "kebijakanBatal", "kebijakanReschedule", "demo", "heroJudul", "heroLead", "tentang", "faq"] as const;
 type Isian = Pick<Pengaturan, (typeof KUNCI)[number]>;
 const GRUP_FAQ: Faq["grup"][] = ["Umum", "Pemesanan", "Selama trip"];
 
@@ -120,8 +120,11 @@ export default function Website() {
               Tambah rekening
             </Tombol>
           </div>
-          <Bidang label="Kebijakan pembatalan" className="mt-5">
+          <Bidang label="Kebijakan pembatalan & refund" ket="Tampil di halaman trip, Cara Pesan, tagihan, dan halaman Kebijakan Refund & Reschedule." className="mt-5">
             <textarea className={`${masukan} min-h-24`} value={f.kebijakanBatal} onChange={(e) => setF({ ...f, kebijakanBatal: e.target.value })} />
+          </Bidang>
+          <Bidang label="Kebijakan ganti jadwal (reschedule)" ket="Tampil di halaman Kebijakan Refund & Reschedule." className="mt-4">
+            <textarea className={`${masukan} min-h-24`} value={f.kebijakanReschedule} onChange={(e) => setF({ ...f, kebijakanReschedule: e.target.value })} />
           </Bidang>
         </Kartu>
 
