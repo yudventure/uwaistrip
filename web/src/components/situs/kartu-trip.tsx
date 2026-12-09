@@ -1,14 +1,14 @@
 import Link from "next/link";
 
-import { durasiPendek, rentangTanggal, rupiah } from "@/lib/format";
+import { durasiPendek, rupiah } from "@/lib/format";
 import type { Keberangkatan, Trip } from "@/lib/tipe";
 import { TombolFavorit } from "./favorit";
 import { Foto } from "./foto";
-import { cx, lencana, tombol, tombolKecil } from "./gaya";
+import { cx, tombol, tombolKecil } from "./gaya";
 import { Ikon } from "./ikon";
 import { ikonTopik } from "./ikon-topik";
 import { IsiKotakTanggal, kotakTanggal, labelKotak } from "./kotak-tanggal";
-import { berikutnya, bisaDipesan, durasiLencana, hargaDari, keadaanJadwal, rentangJam, satuHari, teksJoin, termasukUtama } from "./util-trip";
+import { berikutnya, bisaDipesan, durasiLencana, hargaDari, keadaanJadwal, rentangJam, satuHari, termasukUtama } from "./util-trip";
 
 export const namaPendek = (nama: string) => nama.replace(/^(Open|Private) Trip /i, "");
 
@@ -54,18 +54,73 @@ function Harga({ trip, jadwal, besar = false }: { trip: Trip; jadwal: Keberangka
   );
 }
 
+/** Paling banyak kotak tanggal selagi belum memilih bulan; sisanya diringkas jadi "+N tanggal". */
+const KOTAK_TAMPIL = 5;
+
+/** Yang diterima kartu dari pemilih bulan di daftar: bulan terpilih ("" = semua) dan deretan tombolnya. */
+type Bulan = { bulan?: string; pilihBulan?: React.ReactNode };
+
+/**
+ * Blok "Tanggal berangkat" di dalam kartu: pilihan bulan (kalau ada), lalu
+ * kotak tanggal dengan jumlah yang sudah join. Tanpa bulan terpilih yang
+ * tampil keberangkatan terdekat; dengan bulan terpilih, semua tanggal bulan itu.
+ */
+function BlokJadwal({ trip, tampil, bulan = "", pilihBulan, className }: { trip: Trip; tampil: Keberangkatan[]; className?: string } & Bulan) {
+  const href = `/open-trip/${trip.slug}`;
+  const kotak = bulan ? tampil : tampil.slice(0, KOTAK_TAMPIL);
+  const sisa = tampil.length - kotak.length;
+  return (
+    <div className={cx("rounded-2xl bg-kabut p-3.5", className)}>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
+        <p className={cx(judulKecil, "flex items-center gap-1.5")}>
+          <Ikon nama="calendar" ukuran={15} className="text-toska-600" />
+          Tanggal berangkat
+        </p>
+        {trip.minimal > 1 && kotak.length > 0 && <p className="text-[12.5px] leading-4 text-redup">Angka: yang sudah join dari minimal {trip.minimal}</p>}
+      </div>
+      {pilihBulan}
+      {kotak.length ? (
+        <ul className={cx(diAtasTautan, "gulir-x mt-2.5 flex gap-2 overflow-x-auto pb-0.5")}>
+          {kotak.map((k) => {
+            const keadaan = keadaanJadwal(trip.minimal, k);
+            return (
+              <li key={k.id} className="shrink-0">
+                <Link
+                  href={`${href}?jadwal=${k.id}`}
+                  aria-label={labelKotak(k.mulai, keadaan, trip.minimal, k.terisi)}
+                  className={cx(kotakTanggal, "w-[66px] border-garis bg-white hover:border-toska-600", !bisaDipesan(k) && "opacity-60")}
+                >
+                  <IsiKotakTanggal iso={k.mulai} keadaan={keadaan} />
+                </Link>
+              </li>
+            );
+          })}
+          {sisa > 0 && (
+            <li className="shrink-0">
+              <Link href={`${href}#pesan`} className={cx(kotakTanggal, "h-full w-[66px] content-center border-dashed border-garis-kuat/50 bg-transparent text-toska-700 hover:border-toska-600")}>
+                <span className="angka text-[18px] font-extrabold leading-6">+{sisa}</span>
+                <span className="text-[11.5px] font-semibold leading-4">tanggal</span>
+              </Link>
+            </li>
+          )}
+        </ul>
+      ) : (
+        <p className="mt-2 text-[14px] text-redup">Jadwal berikutnya segera diumumkan.</p>
+      )}
+    </div>
+  );
+}
+
 /**
  * Kartu One Day Trip, lebar penuh. Isinya mengikuti kartu paket open trip di
  * DAMPIER: rute hari itu, butir "termasuk" dengan ikon sesuai isinya, peserta minimal, dan
- * kotak tanggal dengan jumlah yang sudah join. `tampil` adalah jadwal yang
- * lolos saringan bulan.
+ * kotak tanggal dengan jumlah yang sudah join. `tampil` adalah jadwal bulan
+ * yang sedang dipilih di kartu ini (atau semuanya).
  */
-export function KartuOneDay({ trip, tampil, demo, tingkat = "h3" }: { trip: Trip; tampil: Keberangkatan[]; demo: boolean; tingkat?: "h2" | "h3" }) {
+export function KartuOneDay({ trip, tampil, demo, tingkat = "h3", bulan, pilihBulan }: { trip: Trip; tampil: Keberangkatan[]; demo: boolean; tingkat?: "h2" | "h3" } & Bulan) {
   const H = tingkat;
   const dekat = berikutnya(tampil);
   const href = `/open-trip/${trip.slug}`;
-  const kotak = tampil.slice(0, 5);
-  const sisa = tampil.length - kotak.length;
   const jam = rentangJam(trip);
   return (
     <article className="group relative isolate overflow-hidden rounded-[28px] bg-white shadow-kartu ring-1 ring-black/5 transition-shadow duration-200 hover:shadow-melayang lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
@@ -122,40 +177,7 @@ export function KartuOneDay({ trip, tampil, demo, tingkat = "h3" }: { trip: Trip
           </div>
         )}
 
-        <div className="mt-5 rounded-2xl bg-kabut p-3.5">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-            <p className={judulKecil}>Keberangkatan terdekat</p>
-            {trip.minimal > 1 && kotak.length > 0 && <p className="text-[12.5px] leading-4 text-redup">Angka: yang sudah join dari minimal {trip.minimal}</p>}
-          </div>
-          {kotak.length ? (
-            <ul className={cx(diAtasTautan, "gulir-x mt-2.5 flex gap-2 overflow-x-auto pb-0.5")}>
-              {kotak.map((k) => {
-                const keadaan = keadaanJadwal(trip.minimal, k);
-                return (
-                  <li key={k.id} className="shrink-0">
-                    <Link
-                      href={`${href}?jadwal=${k.id}`}
-                      aria-label={labelKotak(k.mulai, keadaan, trip.minimal, k.terisi)}
-                      className={cx(kotakTanggal, "w-[66px] border-garis bg-white hover:border-toska-600", !bisaDipesan(k) && "opacity-60")}
-                    >
-                      <IsiKotakTanggal iso={k.mulai} keadaan={keadaan} />
-                    </Link>
-                  </li>
-                );
-              })}
-              {sisa > 0 && (
-                <li className="shrink-0">
-                  <Link href={`${href}#pesan`} className={cx(kotakTanggal, "h-full w-[66px] content-center border-dashed border-garis-kuat/50 bg-transparent text-toska-700 hover:border-toska-600")}>
-                    <span className="angka text-[18px] font-extrabold leading-6">+{sisa}</span>
-                    <span className="text-[11.5px] font-semibold leading-4">tanggal</span>
-                  </Link>
-                </li>
-              )}
-            </ul>
-          ) : (
-            <p className="mt-2 text-[14px] text-redup">Jadwal berikutnya segera diumumkan.</p>
-          )}
-        </div>
+        <BlokJadwal trip={trip} tampil={tampil} bulan={bulan} pilihBulan={pilihBulan} className="mt-5" />
 
         <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-5">
           <Harga trip={trip} jadwal={dekat} besar />
@@ -173,22 +195,20 @@ export function KartuOneDay({ trip, tampil, demo, tingkat = "h3" }: { trip: Trip
 const HARI_TAMPIL = 4;
 
 /**
- * Kartu open trip bermalam, satu baris penuh: foto, rute hari demi hari,
- * butir "termasuk" yang paling membedakan, lalu keberangkatan terdekat dan
- * harganya di sisi kanan supaya antartrip mudah dibandingkan.
+ * Kartu open trip bermalam, satu baris penuh: foto, rute hari demi hari, dan
+ * butir "termasuk" yang paling membedakan. Di bawahnya blok tanggal berangkat
+ * dengan pilihan bulan, bersebelahan dengan harga supaya antartrip mudah dibandingkan.
  */
-export function KartuBermalam({ trip, tampil, demo, tingkat = "h3" }: { trip: Trip; tampil: Keberangkatan[]; demo: boolean; tingkat?: "h2" | "h3" }) {
+export function KartuBermalam({ trip, tampil, demo, tingkat = "h3", bulan, pilihBulan }: { trip: Trip; tampil: Keberangkatan[]; demo: boolean; tingkat?: "h2" | "h3" } & Bulan) {
   const H = tingkat;
   const dekat = berikutnya(tampil);
-  const keadaan = dekat ? keadaanJadwal(trip.minimal, dekat) : null;
   const href = `/open-trip/${trip.slug}${dekat ? `?jadwal=${dekat.id}` : ""}`;
   const hari = trip.itinerary.slice(0, HARI_TAMPIL);
   const utama = termasukUtama(trip.termasuk, 3);
-  const lain = tampil.filter((k) => k.id !== dekat?.id && bisaDipesan(k)).length;
   return (
-    <article className="group relative isolate overflow-hidden rounded-[26px] bg-white shadow-kartu ring-1 ring-black/5 transition-shadow duration-200 hover:shadow-melayang md:grid md:grid-cols-[240px_minmax(0,1fr)] lg:grid-cols-[280px_minmax(0,1fr)_256px]">
-      <FotoKartu trip={trip} demo={demo} className="aspect-[16/9] md:row-span-2 md:aspect-auto lg:row-span-1" />
-      <div className="min-w-0 p-5 lg:py-6">
+    <article className="group relative isolate overflow-hidden rounded-[26px] bg-white shadow-kartu ring-1 ring-black/5 transition-shadow duration-200 hover:shadow-melayang md:grid md:grid-cols-[240px_minmax(0,1fr)] lg:grid-cols-[280px_minmax(0,1fr)]">
+      <FotoKartu trip={trip} demo={demo} className="aspect-[16/9] md:aspect-auto md:min-h-full" />
+      <div className="flex min-w-0 flex-col p-5 lg:p-6">
         <H className="text-[20px] font-extrabold leading-7 text-navy-900">
           <Link href={href} className="bentang focus-visible:outline-none">
             {namaPendek(trip.nama)}
@@ -217,32 +237,15 @@ export function KartuBermalam({ trip, tampil, demo, tingkat = "h3" }: { trip: Tr
             {trip.termasuk.length > utama.length && <li className="text-redup">+{trip.termasuk.length - utama.length} lainnya</li>}
           </ul>
         )}
-      </div>
-      <div className="flex flex-col gap-4 border-t border-garis p-5 sm:flex-row sm:items-end sm:justify-between md:col-start-2 lg:col-start-3 lg:flex-col lg:items-stretch lg:justify-start lg:border-l lg:border-t-0 lg:py-6">
-        <div className="min-w-0">
-          <p className={judulKecil}>Berangkat terdekat</p>
-          {dekat && keadaan ? (
-            <>
-              <p className="angka mt-1.5 text-[16px] font-extrabold leading-6 text-navy-900">{rentangTanggal(dekat.mulai, dekat.selesai)}</p>
-              <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className={lencana(keadaan.nada)}>
-                  <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
-                  {keadaan.label}
-                </span>
-                {trip.minimal > 1 && dekat.terisi > 0 && <span className="text-[13px] text-redup">{teksJoin(dekat.terisi)}</span>}
-              </p>
-              {lain > 0 && <p className="mt-1.5 text-[13px] text-redup">+{lain} tanggal lain</p>}
-            </>
-          ) : (
-            <p className="mt-1.5 text-[14px] text-redup">Jadwal berikutnya segera diumumkan</p>
-          )}
-        </div>
-        <div className="flex items-end justify-between gap-3 sm:shrink-0 sm:gap-5 lg:mt-auto lg:flex-col lg:items-stretch lg:gap-3">
-          <Harga trip={trip} jadwal={dekat} />
-          <span className={cx(tombolKecil.utama, "shrink-0 group-hover:bg-toska-700")} aria-hidden="true">
-            Lihat trip
-            <Ikon nama="arrow" ukuran={17} />
-          </span>
+        <div className="mt-auto flex flex-col gap-4 pt-5 xl:flex-row xl:items-end xl:gap-6">
+          <BlokJadwal trip={trip} tampil={tampil} bulan={bulan} pilihBulan={pilihBulan} className="min-w-0 xl:flex-1" />
+          <div className="flex items-end justify-between gap-3 xl:w-[190px] xl:shrink-0 xl:flex-col xl:items-stretch">
+            <Harga trip={trip} jadwal={dekat} />
+            <span className={cx(tombolKecil.utama, "shrink-0 group-hover:bg-toska-700")} aria-hidden="true">
+              Lihat trip
+              <Ikon nama="arrow" ukuran={17} />
+            </span>
+          </div>
         </div>
       </div>
     </article>

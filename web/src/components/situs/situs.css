@@ -33,9 +33,6 @@
 
 /* Gulir mendatar tanpa batang gulir yang mencolok */
 .gulir-x { scrollbar-width: thin; }
-/* Deret chip bulan di daftar open trip: bisa digeser tanpa bilah gulir. */
-.rel-bulan { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-.rel-bulan::-webkit-scrollbar { display: none; }
 
 /* ───────── Hero beranda ─────────
    Susunan seperti hero Kalma: teks dan bilah jadwal di kiri, mozaik foto di kanan,

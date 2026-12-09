@@ -3,17 +3,17 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
-import { kunciBulan, labelBulanPendek } from "@/lib/format";
+import { kunciBulan, labelBulan, labelBulanPendek } from "@/lib/format";
 import type { Keberangkatan, Trip } from "@/lib/tipe";
 import { cx } from "./gaya";
 import { Ikon, type NamaIkon } from "./ikon";
-import { KartuBermalam, KartuOneDay } from "./kartu-trip";
+import { KartuBermalam, KartuOneDay, namaPendek } from "./kartu-trip";
 import { satuHari } from "./util-trip";
 
 type Butir = { trip: Trip; jadwal: Keberangkatan[] };
 
 const chip =
-  "inline-flex min-h-10 shrink-0 items-center rounded-full border px-4 text-sm font-semibold transition-colors aria-pressed:border-toska-600 aria-pressed:bg-toska-600 aria-pressed:text-white border-garis bg-white text-tinta hover:border-toska-600";
+  "inline-flex min-h-10 shrink-0 items-center rounded-full border border-garis bg-white px-3 text-[13px] font-semibold text-tinta transition-colors hover:border-toska-600 aria-pressed:border-toska-600 aria-pressed:bg-toska-600 aria-pressed:text-white sm:min-h-9 sm:px-3.5 sm:text-[13.5px]";
 
 function KepalaKelompok({ id, ikon, judul, sub, jumlah }: { id: string; ikon: NamaIkon; judul: string; sub: string; jumlah: number }) {
   return (
@@ -32,98 +32,87 @@ function KepalaKelompok({ id, ikon, judul, sub, jumlah }: { id: string; ikon: Na
   );
 }
 
-/** Kelompok yang ada di katalog tetapi tidak punya jadwal di bulan terpilih. */
-function KelompokKosong({ nama, bulan, semua }: { nama: string; bulan: string; semua: () => void }) {
-  return (
-    <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-dashed border-garis-kuat/50 bg-kabut px-5 py-4 text-[15px] leading-6 text-redup">
-      Belum ada {nama} yang berangkat {labelBulanPendek(bulan)}.
-      <button type="button" onClick={semua} className="relative font-semibold text-navy-700 underline underline-offset-4 after:absolute after:-inset-2.5">
-        Lihat semua bulan
-      </button>
-    </p>
+/**
+ * Satu kartu trip beserta pilihan bulannya sendiri. Bulan yang ditawarkan
+ * hanya bulan yang memang punya jadwal trip itu; memilih satu bulan mengganti
+ * kotak tanggal, harga, dan tujuan tautan kartu, di browser tanpa memuat ulang.
+ */
+function KartuBerbulan({ trip, jadwal, demo, bulanAwal }: Butir & { demo: boolean; bulanAwal?: string }) {
+  const daftarBulan = useMemo(() => [...new Set(jadwal.map((k) => kunciBulan(k.mulai)))].sort(), [jadwal]);
+  const [pilihan, setPilihan] = useState(bulanAwal ?? "");
+  // Bulan yang sudah tidak punya jadwal (data berubah) dianggap "semua bulan".
+  const bulan = daftarBulan.includes(pilihan) ? pilihan : "";
+  const tampil = bulan ? jadwal.filter((k) => kunciBulan(k.mulai) === bulan) : jadwal;
+
+  const pilihBulan = daftarBulan.length > 1 && (
+    <>
+      {/* Deretnya turun ke baris berikutnya kalau tidak muat, supaya tidak ada bulan yang tersembunyi. */}
+      <div
+        className="relative z-[2] mt-2.5 flex flex-wrap gap-1.5"
+        role="group"
+        aria-label={`Bulan berangkat ${namaPendek(trip.nama)}`}
+      >
+        <button type="button" className={chip} aria-pressed={bulan === ""} aria-label="Semua bulan" onClick={() => setPilihan("")}>
+          Semua<span className="max-sm:hidden">&nbsp;bulan</span>
+        </button>
+        {daftarBulan.map((b) => (
+          <button key={b} type="button" className={chip} aria-pressed={bulan === b} aria-label={labelBulan(b)} onClick={() => setPilihan(b)}>
+            {labelBulanPendek(b)}
+          </button>
+        ))}
+      </div>
+      <p className="sr-only" aria-live="polite">
+        {bulan ? `${tampil.length} tanggal berangkat di ${labelBulan(bulan)}` : `${tampil.length} tanggal berangkat`}
+      </p>
+    </>
   );
+
+  const Kartu = satuHari(trip) ? KartuOneDay : KartuBermalam;
+  return <Kartu trip={trip} tampil={tampil} demo={demo} bulan={bulan} pilihBulan={pilihBulan} />;
 }
 
 /**
  * Daftar open trip dalam dua kelompok: One Day Trip (pulang hari) dan trip
- * bermalam. Saringan bulan berlaku untuk keduanya, di browser tanpa memuat ulang.
+ * bermalam. Pilihan bulan ada di tiap kartu, bukan satu saringan untuk semua.
+ * `bulanAwal` (dari ?bulan=2027-01) langsung memilih bulan itu di kartu yang punya jadwalnya.
  */
 export function DaftarTrip({ butir, demo, bulanAwal }: { butir: Butir[]; demo: boolean; bulanAwal?: string }) {
-  const semuaBulan = useMemo(() => [...new Set(butir.flatMap((b) => b.jadwal.map((k) => kunciBulan(k.mulai))))].sort(), [butir]);
-  const [bulan, setBulan] = useState(bulanAwal && semuaBulan.includes(bulanAwal) ? bulanAwal : "");
-
-  const hasil = butir.map((b) => ({ ...b, tampil: bulan ? b.jadwal.filter((k) => kunciBulan(k.mulai) === bulan) : b.jadwal })).filter((b) => !bulan || b.tampil.length > 0);
-  const sehari = hasil.filter((b) => satuHari(b.trip));
-  const bermalam = hasil.filter((b) => !satuHari(b.trip));
-  // Kelompok tetap ditampilkan (dengan catatan) selama katalognya punya trip jenis itu,
-  // supaya pintasan #one-day dan #bermalam di kepala halaman selalu punya tujuan.
-  const adaSehari = butir.some((b) => satuHari(b.trip));
-  const adaBermalam = butir.some((b) => !satuHari(b.trip));
-  const semua = () => setBulan("");
+  const sehari = butir.filter((b) => satuHari(b.trip));
+  const bermalam = butir.filter((b) => !satuHari(b.trip));
 
   return (
     <>
-      {semuaBulan.length > 1 && (
-        <div className="flex min-w-0 items-center gap-3" role="group" aria-label="Saring menurut bulan berangkat">
-          <span className="flex shrink-0 items-center gap-1.5 text-sm font-semibold text-redup max-sm:sr-only">
-            <Ikon nama="calendar" ukuran={17} className="text-toska-600" />
-            Berangkat
-          </span>
-          <div className="rel-bulan -mx-5 flex min-w-0 gap-2 overflow-x-auto px-5 py-1 sm:mx-0 sm:px-0">
-            <button type="button" className={chip} aria-pressed={bulan === ""} onClick={() => setBulan("")}>
-              Semua bulan
-            </button>
-            {semuaBulan.map((b) => (
-              <button key={b} type="button" className={chip} aria-pressed={bulan === b} onClick={() => setBulan(b)}>
-                {labelBulanPendek(b)}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-      <p className="sr-only" aria-live="polite">
-        {hasil.length} open trip{bulan ? ` berangkat ${labelBulanPendek(bulan)}` : ""}
-      </p>
-
-      {adaSehari && hasil.length > 0 && (
-        <section id="one-day" aria-labelledby="judul-one-day" className={cx("scroll-mt-28", semuaBulan.length > 1 ? "mt-8 sm:mt-10" : "")}>
+      {sehari.length > 0 && (
+        <section id="one-day" aria-labelledby="judul-one-day" className="scroll-mt-28">
           <KepalaKelompok id="judul-one-day" ikon="sun" judul="One Day Trip" sub="Berangkat pagi dari Sorong, kembali sore di hari yang sama." jumlah={sehari.length} />
-          {sehari.length > 0 ? (
-            <ul className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-6">
-              {sehari.map((b) => (
-                <li key={b.trip.id}>
-                  <KartuOneDay trip={b.trip} tampil={b.tampil} demo={demo} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <KelompokKosong nama="One Day Trip" bulan={bulan} semua={semua} />
-          )}
+          <ul className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-6">
+            {sehari.map((b) => (
+              <li key={b.trip.id}>
+                <KartuBerbulan trip={b.trip} jadwal={b.jadwal} demo={demo} bulanAwal={bulanAwal} />
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
-      {adaBermalam && hasil.length > 0 && (
-        <section id="bermalam" aria-labelledby="judul-bermalam" className={cx("scroll-mt-28", adaSehari || semuaBulan.length > 1 ? "mt-12 sm:mt-14" : "")}>
+      {bermalam.length > 0 && (
+        <section id="bermalam" aria-labelledby="judul-bermalam" className={cx("scroll-mt-28", sehari.length > 0 && "mt-12 sm:mt-14")}>
           <KepalaKelompok id="judul-bermalam" ikon="moon" judul="Open Trip Bermalam" sub="Lebih lama di Raja Ampat, menginap di resort atau homestay." jumlah={bermalam.length} />
-          {bermalam.length > 0 ? (
-            <ul className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5">
-              {bermalam.map((b) => (
-                <li key={b.trip.id}>
-                  <KartuBermalam trip={b.trip} tampil={b.tampil} demo={demo} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <KelompokKosong nama="trip bermalam" bulan={bulan} semua={semua} />
-          )}
+          <ul className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5">
+            {bermalam.map((b) => (
+              <li key={b.trip.id}>
+                <KartuBerbulan trip={b.trip} jadwal={b.jadwal} demo={demo} bulanAwal={bulanAwal} />
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
-      {hasil.length === 0 && (
-        <div className="mt-8 rounded-[26px] border border-dashed border-garis-kuat/50 bg-kabut px-6 py-10 text-center">
-          <p className="font-semibold text-navy-700">Belum ada open trip{bulan ? ` di ${labelBulanPendek(bulan)}` : ""}.</p>
+      {butir.length === 0 && (
+        <div className="rounded-[26px] border border-dashed border-garis-kuat/50 bg-kabut px-6 py-10 text-center">
+          <p className="font-semibold text-navy-700">Belum ada open trip yang dibuka.</p>
           <p className="mx-auto mt-1 max-w-md text-[15px] text-redup">
-            Coba bulan lain, atau{" "}
+            Jadwal berikutnya segera diumumkan. Sementara itu,{" "}
             <Link href="/private-trip" className="font-semibold text-navy-700 underline underline-offset-4">
               rancang private trip
             </Link>{" "}
