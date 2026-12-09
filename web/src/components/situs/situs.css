@@ -103,3 +103,9 @@
   .hero__isi { row-gap: 20px; }
   .hero__judul { font-size: clamp(48px, 4.6vw, 60px); }
 }
+
+/* "Trip populer": latar navy menyambung dari pita pintasan di atasnya, lalu memudar ke putih (warna bagian di bawahnya). */
+.latar-populer { background: linear-gradient(to bottom, var(--color-navy-900) 0%, var(--color-navy-900) 14%, var(--color-navy-700) 44%, #fff 100%); }
+@supports (background: linear-gradient(in oklab, red, blue)) {
+  .latar-populer { background: linear-gradient(to bottom in oklab, var(--color-navy-900) 0%, var(--color-navy-900) 14%, var(--color-navy-700) 44%, #fff 100%); }
+}

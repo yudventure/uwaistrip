@@ -29,17 +29,21 @@ const KATEGORI: { href: string; label: string; teks: string; ikon: NamaIkon }[] 
   { href: "/cara-pesan", label: "Cara Pesan", teks: "DP & pelunasan", ikon: "wallet" },
 ];
 
-function JudulBagian({ id, judul, sub, href, tautan }: { id: string; judul: string; sub?: string; href?: string; tautan?: string }) {
+/** Judul bagian. `gelap`: dipakai di atas latar navy (teks terang). */
+function JudulBagian({ id, judul, sub, href, tautan, gelap = false }: { id: string; judul: string; sub?: string; href?: string; tautan?: string; gelap?: boolean }) {
   return (
     <div className="flex items-end justify-between gap-4">
       <div>
-        <h2 id={id} className="text-[21px] font-extrabold leading-7 tracking-[-0.01em] text-navy-900 lg:text-[30px] lg:leading-9">
+        <h2 id={id} className={cx("text-[21px] font-extrabold leading-7 tracking-[-0.01em] lg:text-[30px] lg:leading-9", gelap ? "text-white" : "text-navy-900")}>
           {judul}
         </h2>
-        {sub && <p className="mt-1 text-[14px] leading-5 text-redup lg:text-base">{sub}</p>}
+        {sub && <p className={cx("mt-1 text-[14px] leading-5 lg:text-base", gelap ? "text-white/75" : "text-redup")}>{sub}</p>}
       </div>
       {href && tautan && (
-        <Link href={href} className="inline-flex min-h-11 shrink-0 items-center gap-1 text-[14px] font-bold text-toska-700 hover:text-toska-800 lg:text-[15px]">
+        <Link
+          href={href}
+          className={cx("inline-flex min-h-11 shrink-0 items-center gap-1 text-[14px] font-bold lg:text-[15px]", gelap ? "text-toska-300 hover:text-white" : "text-toska-700 hover:text-toska-800")}
+        >
           {tautan}
           <Ikon nama="arrow" ukuran={16} />
         </Link>
@@ -174,9 +178,12 @@ export default async function Beranda() {
 
       {/* ───────── Trip populer ───────── */}
       {populer.length > 0 && (
-        <section aria-labelledby="judul-populer" className="pb-4 pt-9 lg:pt-16">
+        <section aria-labelledby="judul-populer" className="latar-populer pb-4">
+          {/* Latar menyambung dari pita navy di atasnya, lalu memudar ke putih seperti bagian di bawahnya. */}
           <div className={wadah}>
-            <JudulBagian id="judul-populer" judul="Trip populer" sub="Open trip dari Sorong, berangkat bareng rombongan kecil." href="/open-trip" tautan="Lihat semua" />
+            <div className="border-t border-white/10 pt-7 lg:pt-10">
+              <JudulBagian id="judul-populer" judul="Trip populer" sub="Open trip dari Sorong, berangkat bareng rombongan kecil." href="/open-trip" tautan="Lihat semua" gelap />
+            </div>
           </div>
           <ul className={cx(wadah, "rel-kartu mt-5 flex gap-4 overflow-x-auto pb-6 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible")}>
             {populer.map(({ trip, jadwal }) => (
