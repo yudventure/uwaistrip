@@ -42,9 +42,9 @@ export function Header({ waHref, waLuar }: { waHref: string; waLuar: boolean }) 
 
   return (
     <header className={cx("sticky top-0 z-40 transition-[background,box-shadow] duration-200", gulir || buka ? "bg-white shadow-[0_6px_20px_-14px_rgba(6,31,61,.4)]" : "bg-white")}>
-      <div className={cx(wadah, "flex min-h-[60px] items-center justify-between gap-3 py-1.5 lg:grid lg:min-h-[84px] lg:grid-cols-[auto_1fr_auto] lg:gap-8")}>
+      <div className={cx(wadah, "flex min-h-14 items-center justify-between gap-3 py-1.5 lg:grid lg:min-h-[84px] lg:grid-cols-[auto_1fr_auto] lg:gap-8")}>
         <Link href="/" aria-label="Uwais Raja Ampat Trip — beranda">
-          <LogoEmblem prioritas className="h-11 w-auto lg:h-[60px]" />
+          <LogoEmblem prioritas className="h-9 w-auto lg:h-[60px]" />
         </Link>
         <nav aria-label="Menu utama" className="hidden justify-self-center lg:block">
           <ul className="flex gap-1">
