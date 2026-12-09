@@ -67,17 +67,49 @@
 .bilah-trip__aksi { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--color-toska-600); color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; transition: background-color .15s; }
 .bilah-trip:hover .bilah-trip__aksi { background: var(--color-toska-700); }
 
-/* Ombak di dasar hero dan perahu yang berlayar di atasnya (posisi perahu diatur pantai.tsx) */
+/* Pemandangan di dasar hero: ombak, pasir timbul dengan burung, perahu, dan karst (lihat pantai.tsx) */
 .pantai { position: absolute; left: 0; right: 0; bottom: -1px; height: 90px; z-index: 0; pointer-events: none; }
-.pantai__ombak { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.pantai__ombak { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
 .perahu { position: absolute; left: 0; top: 0; overflow: visible; transform-origin: 50% 82%; visibility: hidden; will-change: transform; }
 .perahu.is-tampil { visibility: visible; }
 .perahu__badan { transform-box: fill-box; transform-origin: 50% 100%; animation: perahu-ayun 2.4s ease-in-out infinite alternate; }
-.perahu.is-diam .perahu__badan { animation-play-state: paused; }
 @keyframes perahu-ayun { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg) translateY(-0.8px); } }
-@media (prefers-reduced-motion: reduce) { .perahu__badan { animation: none; } }
+
+/* Karst: garis airnya = sisi bawah gambar, diletakkan tepat di garis ombak yang datar di ujung kanan */
+.karst { position: absolute; right: -22px; bottom: 47px; width: 161px; aspect-ratio: 260 / 64; height: auto; overflow: visible; }
+.karst__kecil { display: none; }
+
+/* Pasir timbul: lapisannya naik-turun pelan di balik ombak, jadi tampak muncul lalu menyusut seperti pasang surut */
+.pasir-timbul { --pasang: 5px; animation: pasir-pasang 16s ease-in-out -6s infinite; }
+.pasir-timbul.pasir--lebar { --pasang: 8px; }
+.pasir--lebar { display: none; }
+@keyframes pasir-pasang { 0%, 100% { transform: translateY(var(--pasang)); } 30%, 76% { transform: translateY(0); } }
+.buih-pasir { opacity: 0.85; animation: buih-kilau 4s ease-in-out infinite alternate; }
+@keyframes buih-kilau { to { opacity: 0.45; } }
+
+/* Burung: bungkus luar bergeser mendatar, bungkus dalam naik-turun, gambarnya mengepak lalu melayang */
+/* Kotak kawanan dijaga tetap di celah antara bilah jadwal dan ombak, supaya burung tidak masuk ke balik kartu */
+.kawanan { --skala-burung: 0.78; position: absolute; left: 2%; top: -20px; width: 32%; height: 26px; }
+.burung:nth-child(n + 6) { display: none; }
+.burung { position: absolute; width: calc(var(--lebar, 20px) * var(--skala-burung, 1)); animation: burung-geser var(--tx, 10s) ease-in-out var(--tunda, 0s) infinite alternate; }
+.burung__naik { display: block; animation: burung-naik var(--ty, 4s) ease-in-out var(--tunda, 0s) infinite alternate; }
+.burung svg { display: block; width: 100%; height: auto; overflow: visible; transform-origin: 50% 54.2%; animation: burung-kepak var(--tk, 1.9s) ease-in-out var(--tunda, 0s) infinite; }
+@keyframes burung-geser { to { transform: translateX(var(--dx, 8vw)); } }
+@keyframes burung-naik { to { transform: translateY(var(--dy, -9px)); } }
+@keyframes burung-kepak { 0%, 16%, 32%, 100% { transform: scaleY(1); } 8%, 24% { transform: scaleY(-0.5); } 46%, 88% { transform: scaleY(0.72); } }
+
+.pantai.is-diam .perahu__badan, .pantai.is-diam .pasir-timbul, .pantai.is-diam .buih-pasir, .pantai.is-diam .burung, .pantai.is-diam .burung__naik, .pantai.is-diam .burung svg { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .perahu__badan, .pasir-timbul, .buih-pasir, .burung, .burung__naik, .burung svg { animation: none; }
+}
 
 @media (min-width: 641px) {
+  .karst { right: 3vw; width: 208px; }
+  .karst__kecil { display: inline; }
+  .pasir--sempit { display: none; }
+  .pasir--lebar { display: inline; }
+  .kawanan { --skala-burung: 1; }
+  .burung:nth-child(n + 6) { display: block; }
   .hero { padding-top: 28px; }
   .mozaik { grid-template-rows: 120px 110px 120px; gap: 14px; }
   .mozaik__ubin { border-radius: 26px; }
@@ -89,6 +121,8 @@
 }
 
 @media (min-width: 1024px) {
+  .karst { right: clamp(32px, 4vw, 88px); width: 260px; }
+  .kawanan { top: -34px; height: 40px; }
   .hero { padding: 40px 0 128px; }
   .hero__isi { grid-template-columns: 1fr 1.05fr; grid-template-areas: "teks mozaik" "bilah mozaik"; gap: 26px 56px; }
   .hero__teks { align-self: end; }
@@ -104,6 +138,7 @@
 }
 /* Laptop pendek (mis. 1366×768): dirapatkan supaya layar pertama tetap berakhir di pita pintasan. */
 @media (min-width: 1024px) and (max-height: 820px) {
+  .kawanan { top: -16px; height: 22px; }
   .hero { padding: 22px 0 108px; }
   .hero__isi { row-gap: 20px; }
   .hero__judul { font-size: clamp(48px, 4.6vw, 60px); }
