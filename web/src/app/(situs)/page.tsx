@@ -25,7 +25,7 @@ const MOZAIK = [
 const KATEGORI: { href: string; label: string; teks: string; ikon: NamaIkon }[] = [
   { href: "/open-trip", label: "Open Trip", teks: "Jadwal & sisa kursi", ikon: "users" },
   { href: "/private-trip", label: "Private Trip", teks: "Kapal untukmu", ikon: "ship" },
-  { href: "/panduan", label: "Panduan", teks: "Musim & persiapan", ikon: "compass" },
+  { href: "/panduan", label: "Panduan", teks: "Musim & persiapan", ikon: "map" },
   { href: "/cara-pesan", label: "Cara Pesan", teks: "DP & pelunasan", ikon: "wallet" },
 ];
 
@@ -81,10 +81,10 @@ export default async function Beranda() {
   const akhir = kata.length > 1 ? kata.pop()! : "";
 
   const alasan: { ikon: NamaIkon; judul: string; teks: string; warna: string }[] = [
-    { ikon: "compass", judul: "Pemandu lokal", teks: "Dipandu orang yang tumbuh di Raja Ampat: tahu titik snorkeling terbaik dan jam air surut.", warna: "bg-toska-100 text-toska-700" },
+    { ikon: "guide", judul: "Pemandu lokal", teks: "Dipandu orang yang tumbuh di Raja Ampat: tahu titik snorkeling terbaik dan jam air surut.", warna: "bg-toska-100 text-toska-700" },
     { ikon: "tag", judul: "Harga jelas di awal", teks: "Yang termasuk dan tidak termasuk tertulis di setiap trip. Tanpa biaya kejutan di Sorong.", warna: "bg-[#fdeee2] text-[#b65a17]" },
-    { ikon: "calendar", judul: "Jadwal pasti", teks: "Tanggal diumumkan jauh hari, lengkap dengan sisa kursi, supaya tiket pesawat aman dipesan.", warna: "bg-[#e6effb] text-[#2463ad]" },
-    { ikon: "shield", judul: "Keselamatan dulu", teks: "Pelampung untuk semua peserta, rute menyesuaikan cuaca. Kami tidak memaksakan laut berombak.", warna: "bg-[#efeafb] text-[#5b3fb0]" },
+    { ikon: "calendarCheck", judul: "Jadwal pasti", teks: "Tanggal diumumkan jauh hari, lengkap dengan sisa kursi, supaya tiket pesawat aman dipesan.", warna: "bg-[#e6effb] text-[#2463ad]" },
+    { ikon: "lifebuoy", judul: "Keselamatan dulu", teks: "Pelampung untuk semua peserta, rute menyesuaikan cuaca. Kami tidak memaksakan laut berombak.", warna: "bg-[#efeafb] text-[#5b3fb0]" },
   ];
 
   const langkah = [
@@ -130,7 +130,7 @@ export default async function Beranda() {
                 </span>
                 <span className="bilah-trip__f bilah-trip__f--trip">
                   <span className="bilah-trip__label">
-                    <Ikon nama="compass" ukuran={15} />
+                    <Ikon nama="users" ukuran={15} />
                     Open trip
                   </span>
                   <span className="bilah-trip__nilai">{tripHero ? namaPendek(tripHero.nama) : "Raja Ampat"}</span>

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { cx, lencana, wadah } from "@/components/situs/gaya";
 import { Ikon } from "@/components/situs/ikon";
+import { cariIkonTopik, ikonTopik } from "@/components/situs/ikon-topik";
 import { KartuFoto, namaPendek } from "@/components/situs/kartu-trip";
 import { muatKatalog, muatSitus } from "@/components/situs/muat";
 import { BilahPesan, PanelPesan, type JadwalPanel } from "@/components/situs/panel-pesan";
@@ -132,7 +133,7 @@ export default async function DetailTrip({ params, searchParams }: Props) {
           <ul className="mt-5 flex flex-wrap gap-2" aria-label="Sorotan">
             {t.sorotan.map((x) => (
               <li key={x} className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-white/12 px-3 text-[13.5px] font-semibold text-white ring-1 ring-inset ring-white/25">
-                <Ikon nama="check" ukuran={14} className="text-toska-300" />
+                <Ikon nama={ikonTopik(x, "pin")} ukuran={15} className="text-toska-300" />
                 {x}
               </li>
             ))}
@@ -227,11 +228,15 @@ export default async function DetailTrip({ params, searchParams }: Props) {
                         )}
                         {h.tag.length > 0 && (
                           <ul className="mt-2.5 flex flex-wrap gap-1.5">
-                            {h.tag.map((g) => (
-                              <li key={g} className={lencana("netral")}>
-                                {g}
-                              </li>
-                            ))}
+                            {h.tag.map((g) => {
+                              const ikon = cariIkonTopik(g);
+                              return (
+                                <li key={g} className={lencana("netral")}>
+                                  {ikon && <Ikon nama={ikon} ukuran={13} />}
+                                  {g}
+                                </li>
+                              );
+                            })}
                           </ul>
                         )}
                       </div>
@@ -255,9 +260,9 @@ export default async function DetailTrip({ params, searchParams }: Props) {
                 </h2>
                 <ul className="mt-3.5 grid gap-2.5 text-[15px] leading-6 sm:grid-cols-2 sm:gap-x-6">
                   {t.termasuk.map((x) => (
-                    <li key={x} className="flex gap-2.5">
-                      <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-sukses text-white">
-                        <Ikon nama="check" ukuran={13} />
+                    <li key={x} className="flex items-center gap-3">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-toska-700 ring-1 ring-toska-500/30">
+                        <Ikon nama={ikonTopik(x)} ukuran={18} />
                       </span>
                       {x}
                     </li>
@@ -268,8 +273,10 @@ export default async function DetailTrip({ params, searchParams }: Props) {
                 <h2 className="text-lg font-bold text-navy-700">Belum termasuk</h2>
                 <ul className="mt-3.5 grid gap-2.5 text-[15px] leading-6 text-redup sm:grid-cols-2 sm:gap-x-6">
                   {t.tidakTermasuk.map((x) => (
-                    <li key={x} className="flex gap-2.5">
-                      <Ikon nama="x" ukuran={18} className="mt-1 text-garis-kuat" />
+                    <li key={x} className="flex items-center gap-3">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-kabut text-redup ring-1 ring-garis">
+                        <Ikon nama={ikonTopik(x, "x")} ukuran={18} />
+                      </span>
                       {x}
                     </li>
                   ))}
@@ -315,8 +322,10 @@ export default async function DetailTrip({ params, searchParams }: Props) {
                 <ul className="mt-4 grid gap-3 text-[15px] leading-6 text-tinta">
                   {t.catatan.map((x) => (
                     <li key={x} className="flex gap-3">
-                      <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-toska-600" aria-hidden="true" />
-                      {x}
+                      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-toska-100 text-toska-700">
+                        <Ikon nama={ikonTopik(x, "info")} ukuran={18} />
+                      </span>
+                      <span className="min-w-0 pt-1.5">{x}</span>
                     </li>
                   ))}
                 </ul>
@@ -328,12 +337,23 @@ export default async function DetailTrip({ params, searchParams }: Props) {
                 <Ikon nama="info" ukuran={20} />
                 Ketentuan singkat
               </h2>
-              <ul className="mt-3 grid gap-2 text-[15px] leading-6 text-tinta">
-                <li>
-                  Kursi aman setelah DP {s.dpPersen}% diterima; pelunasan paling lambat H-{s.pelunasanHari}.
+              <ul className="mt-3 grid gap-2.5 text-[15px] leading-6 text-tinta">
+                <li className="flex gap-2.5">
+                  <Ikon nama="wallet" ukuran={18} className="mt-[3px] text-navy-700" />
+                  <span>
+                    Kursi aman setelah DP {s.dpPersen}% diterima; pelunasan paling lambat H-{s.pelunasanHari}.
+                  </span>
                 </li>
-                {s.kebijakanBatal && <li>{s.kebijakanBatal}</li>}
-                <li>Rute bisa disesuaikan dengan cuaca demi keselamatan.</li>
+                {s.kebijakanBatal && (
+                  <li className="flex gap-2.5">
+                    <Ikon nama="calendarX" ukuran={18} className="mt-[3px] text-navy-700" />
+                    <span>{s.kebijakanBatal}</span>
+                  </li>
+                )}
+                <li className="flex gap-2.5">
+                  <Ikon nama="rain" ukuran={18} className="mt-[3px] text-navy-700" />
+                  <span>Rute bisa disesuaikan dengan cuaca demi keselamatan.</span>
+                </li>
               </ul>
               <Link href="/cara-pesan" className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-navy-700 underline underline-offset-4">
                 Cara pesan dan pembayaran

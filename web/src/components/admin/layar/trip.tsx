@@ -172,7 +172,7 @@ function FormTrip({ awal, tutup }: { awal: Partial<Trip>; tutup: () => void }) {
           </Tombol>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Bidang label="Termasuk" ket="Satu per baris.">
+          <Bidang label="Termasuk" ket="Satu per baris. Ikon di situs mengikuti kata di tiap baris, mis. speedboat, makan, pelampung, tiket.">
             <textarea className={`${masukan} min-h-32`} value={teks.termasuk} onChange={(e) => setTeks({ ...teks, termasuk: e.target.value })} />
           </Bidang>
           <Bidang label="Tidak termasuk" ket="Satu per baris.">

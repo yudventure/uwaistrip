@@ -33,19 +33,19 @@ const LABEL: Record<Musim, string> = { tenang: "Laut umumnya tenang", peralihan:
 
 const BAWAAN: { ikon: NamaIkon; isi: string }[] = [
   { ikon: "sun", isi: "Topi, kacamata hitam, dan sunscreen ramah terumbu (tanpa oxybenzone)" },
-  { ikon: "wave", isi: "Pakaian renang dan baju ganti yang cepat kering" },
+  { ikon: "shirt", isi: "Pakaian renang dan baju ganti yang cepat kering" },
   { ikon: "backpack", isi: "Kantong kedap air untuk ponsel dan dompet" },
-  { ikon: "shield", isi: "Obat pribadi dan obat anti mabuk laut" },
-  { ikon: "phone", isi: "Power bank — listrik di homestay biasanya menyala malam hari" },
-  { ikon: "wallet", isi: "Uang tunai secukupnya; ATM umumnya hanya ada di Sorong dan Waisai" },
+  { ikon: "pill", isi: "Obat pribadi dan obat anti mabuk laut" },
+  { ikon: "battery", isi: "Power bank — listrik di homestay biasanya menyala malam hari" },
+  { ikon: "banknote", isi: "Uang tunai secukupnya; ATM umumnya hanya ada di Sorong dan Waisai" },
 ];
 
-const ETIKA = [
-  "Jangan menginjak, menyentuh, atau berdiri di atas karang — patahan kecil butuh puluhan tahun untuk tumbuh lagi.",
-  "Jangan mengambil apa pun dari laut atau pantai: kerang, karang, maupun pasir.",
-  "Bawa kembali sampahmu, terutama plastik sekali pakai.",
-  "Berpakaian sopan saat singgah di kampung, dan minta izin sebelum memotret warga.",
-  "Pakai pelampung saat snorkeling dan ikuti arahan pemandu tentang arus.",
+const ETIKA: { ikon: NamaIkon; isi: string }[] = [
+  { ikon: "footprints", isi: "Jangan menginjak, menyentuh, atau berdiri di atas karang — patahan kecil butuh puluhan tahun untuk tumbuh lagi." },
+  { ikon: "shell", isi: "Jangan mengambil apa pun dari laut atau pantai: kerang, karang, maupun pasir." },
+  { ikon: "trash", isi: "Bawa kembali sampahmu, terutama plastik sekali pakai." },
+  { ikon: "people", isi: "Berpakaian sopan saat singgah di kampung, dan minta izin sebelum memotret warga." },
+  { ikon: "lifebuoy", isi: "Pakai pelampung saat snorkeling dan ikuti arahan pemandu tentang arus." },
 ];
 
 export default function HalamanPanduan() {
@@ -97,7 +97,7 @@ export default function HalamanPanduan() {
             {[
               { ikon: "plane" as const, judul: "Terbang ke Sorong", teks: "Penerbangan ke Bandara Domine Eduard Osok (SOQ), Sorong, biasanya transit di Jakarta, Makassar, atau Manado. Usahakan tiba pagi atau siang." },
               { ikon: "ship" as const, judul: "Kapal cepat ke Waisai", teks: "Dari Pelabuhan Sorong, kapal cepat ke Waisai — ibu kota Raja Ampat — sekitar dua jam, tergantung kapal dan cuaca." },
-              { ikon: "anchor" as const, judul: "Speedboat ke pulau", teks: "Dari Waisai, speedboat Uwais membawa rombongan ke homestay dan titik-titik trip. Untuk peserta open trip, penjemputan diatur dari titik kumpul." },
+              { ikon: "speedboat" as const, judul: "Speedboat ke pulau", teks: "Dari Waisai, speedboat Uwais membawa rombongan ke homestay dan titik-titik trip. Untuk peserta open trip, penjemputan diatur dari titik kumpul." },
             ].map((x, i) => (
               <li key={x.judul} className="rounded-2xl bg-white p-6">
                 <div className="flex items-center gap-3">
@@ -125,15 +125,15 @@ export default function HalamanPanduan() {
           <div className="rounded-2xl bg-toska-100 p-6">
             <ul className="grid gap-3 text-[15px] leading-6 text-tinta">
               <li className="flex gap-2.5">
-                <Ikon nama="info" ukuran={18} className="mt-1 text-navy-700" />
+                <Ikon nama="banknote" ukuran={18} className="mt-1 text-navy-700" />
                 Tarif terbaru dikonfirmasi admin saat pemesanan, karena bisa berubah sewaktu-waktu.
               </li>
               <li className="flex gap-2.5">
-                <Ikon nama="tag" ukuran={18} className="mt-1 text-navy-700" />
+                <Ikon nama="ticketX" ukuran={18} className="mt-1 text-navy-700" />
                 Pada open trip, kartu PIN belum termasuk harga — lihat daftar “Belum termasuk” di setiap trip.
               </li>
               <li className="flex gap-2.5">
-                <Ikon nama="check" ukuran={18} className="mt-1 text-navy-700" />
+                <Ikon nama="idCard" ukuran={18} className="mt-1 text-navy-700" />
                 Simpan kartu selama di Raja Ampat; petugas bisa memeriksanya di titik wisata.
               </li>
             </ul>
@@ -162,9 +162,11 @@ export default function HalamanPanduan() {
           <KepalaBagian eyebrow="Etika & keselamatan" judul="Jaga Raja Ampat tetap utuh" id="judul-etika" lead="Terumbu di sini termasuk yang paling kaya di dunia. Beberapa kebiasaan kecil menjaganya untuk tamu berikutnya." />
           <ul className="grid gap-3">
             {ETIKA.map((x) => (
-              <li key={x} className="flex gap-3 rounded-2xl border border-garis p-4 text-[15px] leading-6">
-                <Ikon nama="leaf" ukuran={20} className="mt-0.5 text-sukses" />
-                {x}
+              <li key={x.isi} className="flex gap-3.5 rounded-2xl border border-garis p-4 text-[15px] leading-6">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sukses-lembut text-sukses">
+                  <Ikon nama={x.ikon} ukuran={20} />
+                </span>
+                <span className="min-w-0 self-center">{x.isi}</span>
               </li>
             ))}
           </ul>

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { FormPrivate } from "@/components/situs/form-private";
 import { cx, lencana, tombol, wadah } from "@/components/situs/gaya";
 import { Ikon, type NamaIkon } from "@/components/situs/ikon";
+import { ikonTopik } from "@/components/situs/ikon-topik";
 import { KepalaBagian } from "@/components/situs/kepala-bagian";
 import { muatKatalog, muatSitus } from "@/components/situs/muat";
 import { FOTO_SPANDUK, Spanduk } from "@/components/situs/spanduk";
@@ -18,8 +19,8 @@ export const metadata: Metadata = {
 const ATUR: { ikon: NamaIkon; judul: string; teks: string }[] = [
   { ikon: "calendar", judul: "Tanggal bebas", teks: "Berangkat kapan saja, tidak menunggu jadwal open trip." },
   { ikon: "route", judul: "Rute disesuaikan", teks: "Wayag, Piaynemo, Selat Dampier, Misool — pilih yang paling ingin kamu lihat." },
-  { ikon: "heart", judul: "Tempo santai", teks: "Lebih lama di tempat favorit, istirahat saat anak atau orang tua butuh jeda." },
-  { ikon: "home", judul: "Penginapan & menu", teks: "Homestay tepi laut atau resort, menu bisa disesuaikan dengan pantangan." },
+  { ikon: "hourglass", judul: "Tempo santai", teks: "Lebih lama di tempat favorit, istirahat saat anak atau orang tua butuh jeda." },
+  { ikon: "bed", judul: "Penginapan & menu", teks: "Homestay tepi laut atau resort, menu bisa disesuaikan dengan pantangan." },
 ];
 
 export default async function HalamanPrivate() {
@@ -78,7 +79,7 @@ export default async function HalamanPrivate() {
                     <ul className="mt-4 grid gap-2 text-[15px]">
                       {p.poin.map((x) => (
                         <li key={x} className="flex gap-2.5">
-                          <Ikon nama="check" ukuran={18} className="mt-0.5 text-sukses" />
+                          <Ikon nama={ikonTopik(x)} ukuran={18} className="mt-0.5 text-emas-700" />
                           {x}
                         </li>
                       ))}
@@ -146,9 +147,17 @@ export default async function HalamanPrivate() {
           <div>
             <KepalaBagian eyebrow="Rancang private trip" judul="Ceritakan rencanamu" id="judul-rancang" lead="Empat langkah singkat. Permintaanmu tercatat dan admin membalas dengan penawaran lewat WhatsApp." />
             <ul className="mt-6 grid gap-3 text-[15px] text-tinta">
-              {["Gratis dan tanpa kewajiban memesan", "Penawaran tertulis: rute, harga, termasuk/tidak termasuk", `Tanggal aman setelah DP ${s.dpPersen}% diterima`].map((x) => (
-                <li key={x} className="flex gap-2.5">
-                  <Ikon nama="check" ukuran={18} className="mt-0.5 text-sukses" />
+              {(
+                [
+                  ["gift", "Gratis dan tanpa kewajiban memesan"],
+                  ["file", "Penawaran tertulis: rute, harga, termasuk/tidak termasuk"],
+                  ["calendarCheck", `Tanggal aman setelah DP ${s.dpPersen}% diterima`],
+                ] as [NamaIkon, string][]
+              ).map(([ikon, x]) => (
+                <li key={x} className="flex items-center gap-3">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-toska-700">
+                    <Ikon nama={ikon} ukuran={18} />
+                  </span>
                   {x}
                 </li>
               ))}

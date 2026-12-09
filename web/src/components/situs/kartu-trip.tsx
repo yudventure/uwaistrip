@@ -6,6 +6,7 @@ import { TombolFavorit } from "./favorit";
 import { Foto } from "./foto";
 import { cx, lencana, tombol, tombolKecil } from "./gaya";
 import { Ikon } from "./ikon";
+import { ikonTopik } from "./ikon-topik";
 import { IsiKotakTanggal, kotakTanggal, labelKotak } from "./kotak-tanggal";
 import { berikutnya, bisaDipesan, durasiLencana, hargaDari, keadaanJadwal, rentangJam, satuHari, teksJoin, termasukUtama } from "./util-trip";
 
@@ -55,7 +56,7 @@ function Harga({ trip, jadwal, besar = false }: { trip: Trip; jadwal: Keberangka
 
 /**
  * Kartu One Day Trip, lebar penuh. Isinya mengikuti kartu paket open trip di
- * DAMPIER: rute hari itu, butir "termasuk" bercentang, peserta minimal, dan
+ * DAMPIER: rute hari itu, butir "termasuk" dengan ikon sesuai isinya, peserta minimal, dan
  * kotak tanggal dengan jumlah yang sudah join. `tampil` adalah jadwal yang
  * lolos saringan bulan.
  */
@@ -113,7 +114,7 @@ export function KartuOneDay({ trip, tampil, demo, tingkat = "h3" }: { trip: Trip
             <ul className="mt-2 grid gap-x-5 gap-y-1.5 text-[14px] leading-5 text-tinta sm:grid-cols-2">
               {trip.termasuk.map((x) => (
                 <li key={x} className="flex gap-2">
-                  <Ikon nama="check" ukuran={16} className="mt-0.5 text-sukses" />
+                  <Ikon nama={ikonTopik(x)} ukuran={16} className="mt-0.5 text-toska-600" />
                   {x}
                 </li>
               ))}
@@ -209,7 +210,7 @@ export function KartuBermalam({ trip, tampil, demo, tingkat = "h3" }: { trip: Tr
           <ul className="mt-3.5 flex flex-wrap gap-x-4 gap-y-1 text-[13.5px] leading-5 text-tinta">
             {utama.map((x) => (
               <li key={x} className="flex gap-1.5">
-                <Ikon nama="check" ukuran={15} className="mt-0.5 text-sukses" />
+                <Ikon nama={ikonTopik(x)} ukuran={15} className="mt-0.5 text-toska-600" />
                 {x}
               </li>
             ))}
@@ -274,9 +275,15 @@ export function KartuFoto({ trip, jadwal, tingkat = "h3" }: { trip: Trip; jadwal
             {namaPendek(trip.nama)}
           </Link>
         </H>
-        <p className="mt-1 flex items-center gap-1 text-[13px] text-white/80">
-          <Ikon nama="pin" ukuran={14} />
-          {durasiPendek(trip.hari, trip.malam)} · dari {trip.titikKumpul}
+        <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-white/80">
+          <span className="inline-flex items-center gap-1">
+            <Ikon nama={satuHari(trip) ? "sun" : "moon"} ukuran={14} />
+            {durasiPendek(trip.hari, trip.malam)}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Ikon nama="pin" ukuran={14} />
+            dari {trip.titikKumpul}
+          </span>
         </p>
         <p className="mt-2.5 flex flex-wrap items-baseline gap-x-1">
           <span className="angka whitespace-nowrap text-[17px] font-extrabold text-toska-300 lg:text-[19px]">{rupiah(hargaDari(trip, jadwal))}</span>

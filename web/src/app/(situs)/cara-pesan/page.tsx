@@ -94,7 +94,7 @@ export default async function HalamanCaraPesan() {
           </div>
           <div className="rounded-2xl bg-white p-6 sm:p-8">
             <h2 className="flex items-center gap-2.5 text-xl font-bold text-navy-700">
-              <Ikon nama="calendar" ukuran={22} />
+              <Ikon nama="calendarX" ukuran={22} />
               Pembatalan & cuaca
             </h2>
             {s.kebijakanBatal && <p className="mt-5 text-[15px] leading-6 text-tinta">{s.kebijakanBatal}</p>}

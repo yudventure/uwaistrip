@@ -15,9 +15,9 @@ export const metadata: Metadata = {
 };
 
 const NILAI: { ikon: NamaIkon; judul: string; teks: string }[] = [
-  { ikon: "compass", judul: "Lokal", teks: "Dipandu orang Raja Ampat, dengan homestay dan kapal milik warga setempat." },
-  { ikon: "tag", judul: "Jujur", teks: "Harga, yang termasuk, dan sisa kursi ditulis apa adanya sejak awal." },
-  { ikon: "shield", judul: "Aman", teks: "Pelampung untuk semua, rute menyesuaikan cuaca, tidak memaksakan perjalanan." },
+  { ikon: "people", judul: "Lokal", teks: "Dipandu orang Raja Ampat, dengan homestay dan kapal milik warga setempat." },
+  { ikon: "handshake", judul: "Jujur", teks: "Harga, yang termasuk, dan sisa kursi ditulis apa adanya sejak awal." },
+  { ikon: "lifebuoy", judul: "Aman", teks: "Pelampung untuk semua, rute menyesuaikan cuaca, tidak memaksakan perjalanan." },
   { ikon: "leaf", judul: "Lestari", teks: "Menjaga terumbu dan kampung yang kami kunjungi, untuk tamu berikutnya." },
 ];
 

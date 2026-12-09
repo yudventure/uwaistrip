@@ -49,7 +49,7 @@ export default async function HalamanOpenTrip({ searchParams }: { searchParams: 
     { ikon: "calendar" as const, judul: "Pilih trip dan tanggal", teks: "Di tiap tanggal terlihat berapa orang yang sudah join dan berapa kursi yang tersisa." },
     { ikon: "wallet" as const, judul: `Amankan kursi dengan DP ${s.dpPersen}%`, teks: "Kirim pesanan lewat WhatsApp. Admin membalas dengan rincian dan nomor rekening." },
     {
-      ikon: "ship" as const,
+      ikon: "speedboat" as const,
       judul: "Berangkat bareng rombongan",
       teks: adaMinimal
         ? "Trip dengan peserta minimal berangkat setelah kuotanya terpenuhi. Kalau sampai batasnya tidak terpenuhi, pembayaranmu dikembalikan penuh."
