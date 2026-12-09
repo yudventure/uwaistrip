@@ -57,11 +57,11 @@ function Harga({ trip, jadwal, besar = false }: { trip: Trip; jadwal: Keberangka
 /** Paling banyak kotak tanggal selagi belum memilih bulan; sisanya diringkas jadi "+N tanggal". */
 const KOTAK_TAMPIL = 5;
 
-/** Yang diterima kartu dari pemilih bulan di daftar: bulan terpilih ("" = semua) dan deretan tombolnya. */
+/** Yang diterima kartu dari pemilih bulan di daftar: bulan terpilih ("" = semua) dan dropdown-nya. */
 type Bulan = { bulan?: string; pilihBulan?: React.ReactNode };
 
 /**
- * Blok "Tanggal berangkat" di dalam kartu: pilihan bulan (kalau ada), lalu
+ * Blok "Berangkat" di dalam kartu: dropdown bulan (kalau ada), lalu
  * kotak tanggal dengan jumlah yang sudah join. Tanpa bulan terpilih yang
  * tampil keberangkatan terdekat; dengan bulan terpilih, semua tanggal bulan itu.
  */
@@ -71,14 +71,14 @@ function BlokJadwal({ trip, tampil, bulan = "", pilihBulan, className }: { trip:
   const sisa = tampil.length - kotak.length;
   return (
     <div className={cx("rounded-2xl bg-kabut p-3.5", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <p className={cx(judulKecil, "flex items-center gap-1.5")}>
           <Ikon nama="calendar" ukuran={15} className="text-toska-600" />
-          Tanggal berangkat
+          Berangkat
         </p>
-        {trip.minimal > 1 && kotak.length > 0 && <p className="text-[12.5px] leading-4 text-redup">Angka: yang sudah join dari minimal {trip.minimal}</p>}
+        {pilihBulan}
+        {trip.minimal > 1 && kotak.length > 0 && <p className="text-[12.5px] leading-4 text-redup max-sm:w-full sm:ml-auto">Angka: yang sudah join dari minimal {trip.minimal}</p>}
       </div>
-      {pilihBulan}
       {kotak.length ? (
         <ul className={cx(diAtasTautan, "gulir-x mt-2.5 flex gap-2 overflow-x-auto pb-0.5")}>
           {kotak.map((k) => {

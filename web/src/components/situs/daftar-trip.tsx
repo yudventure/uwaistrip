@@ -12,9 +12,6 @@ import { satuHari } from "./util-trip";
 
 type Butir = { trip: Trip; jadwal: Keberangkatan[] };
 
-const chip =
-  "inline-flex min-h-10 shrink-0 items-center rounded-full border border-garis bg-white px-3 text-[13px] font-semibold text-tinta transition-colors hover:border-toska-600 aria-pressed:border-toska-600 aria-pressed:bg-toska-600 aria-pressed:text-white sm:min-h-9 sm:px-3.5 sm:text-[13.5px]";
-
 function KepalaKelompok({ id, ikon, judul, sub, jumlah }: { id: string; ikon: NamaIkon; judul: string; sub: string; jumlah: number }) {
   return (
     <header className="flex items-start gap-3.5">
@@ -34,7 +31,7 @@ function KepalaKelompok({ id, ikon, judul, sub, jumlah }: { id: string; ikon: Na
 
 /**
  * Satu kartu trip beserta pilihan bulannya sendiri. Bulan yang ditawarkan
- * hanya bulan yang memang punya jadwal trip itu; memilih satu bulan mengganti
+ * (dropdown) hanya bulan yang memang punya jadwal trip itu; memilih satu bulan mengganti
  * kotak tanggal, harga, dan tujuan tautan kartu, di browser tanpa memuat ulang.
  */
 function KartuBerbulan({ trip, jadwal, demo, bulanAwal }: Butir & { demo: boolean; bulanAwal?: string }) {
@@ -44,23 +41,29 @@ function KartuBerbulan({ trip, jadwal, demo, bulanAwal }: Butir & { demo: boolea
   const bulan = daftarBulan.includes(pilihan) ? pilihan : "";
   const tampil = bulan ? jadwal.filter((k) => kunciBulan(k.mulai) === bulan) : jadwal;
 
+  // Dropdown bawaan browser: di ponsel memakai pemilih sistem. Hurufnya 16px di layar
+  // sentuh supaya Safari iOS tidak memperbesar halaman saat dropdown dibuka.
   const pilihBulan = daftarBulan.length > 1 && (
     <>
-      {/* Deretnya turun ke baris berikutnya kalau tidak muat, supaya tidak ada bulan yang tersembunyi. */}
-      <div
-        className="relative z-[2] mt-2.5 flex flex-wrap gap-1.5"
-        role="group"
-        aria-label={`Bulan berangkat ${namaPendek(trip.nama)}`}
-      >
-        <button type="button" className={chip} aria-pressed={bulan === ""} aria-label="Semua bulan" onClick={() => setPilihan("")}>
-          Semua<span className="max-sm:hidden">&nbsp;bulan</span>
-        </button>
-        {daftarBulan.map((b) => (
-          <button key={b} type="button" className={chip} aria-pressed={bulan === b} aria-label={labelBulan(b)} onClick={() => setPilihan(b)}>
-            {labelBulanPendek(b)}
-          </button>
-        ))}
-      </div>
+      <span className="relative z-[2] inline-flex">
+        <select
+          value={bulan}
+          onChange={(e) => setPilihan(e.target.value)}
+          aria-label={`Bulan berangkat ${namaPendek(trip.nama)}`}
+          className={cx(
+            "h-10 appearance-none rounded-full border bg-white pl-3.5 pr-9 text-[16px] font-semibold leading-none transition-colors hover:border-toska-600 lg:h-9 lg:text-[14px]",
+            bulan ? "border-toska-600 text-toska-700" : "border-garis text-tinta",
+          )}
+        >
+          <option value="">Semua bulan</option>
+          {daftarBulan.map((b) => (
+            <option key={b} value={b}>
+              {labelBulanPendek(b)}
+            </option>
+          ))}
+        </select>
+        <Ikon nama="chevron" ukuran={16} className={cx("pointer-events-none absolute right-3 top-1/2 -translate-y-1/2", bulan ? "text-toska-700" : "text-redup")} />
+      </span>
       <p className="sr-only" aria-live="polite">
         {bulan ? `${tampil.length} tanggal berangkat di ${labelBulan(bulan)}` : `${tampil.length} tanggal berangkat`}
       </p>
