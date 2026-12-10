@@ -14,6 +14,14 @@ const config = {
   poweredByHeader: false,
   images: { unoptimized: true },
   trailingSlash: false,
+  /* Tautan pendek untuk bio media sosial. ?dari= mencatat sumber pesanan di dashboard. */
+  async redirects() {
+    return [
+      { source: "/ig", destination: "/jadwal?dari=ig", permanent: false },
+      { source: "/tiktok", destination: "/jadwal?dari=tiktok", permanent: false },
+      { source: "/fb", destination: "/jadwal?dari=fb", permanent: false },
+    ];
+  },
 };
 
 export default config;

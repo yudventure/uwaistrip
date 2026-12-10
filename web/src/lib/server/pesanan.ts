@@ -9,7 +9,7 @@ import { STATUS_TERISI } from "./katalog";
 import { bulat, bulatAtauNull, tanggalSah, teks } from "./rute";
 
 export const STATUS: StatusPesanan[] = ["baru", "penawaran", "menunggu_dp", "dp", "lunas", "selesai", "batal"];
-export const SUMBER: SumberPesanan[] = ["website", "whatsapp", "instagram", "referensi", "agen", "lainnya"];
+export const SUMBER: SumberPesanan[] = ["website", "whatsapp", "instagram", "tiktok", "facebook", "referensi", "agen", "lainnya"];
 export const JENIS_BAYAR: JenisBayar[] = ["dp", "pelunasan", "lainnya", "refund"];
 export const KATEGORI_BIAYA: KategoriBiaya[] = ["kapal", "bbm", "homestay", "makan", "pemandu", "tiket", "pin", "transport", "perlengkapan", "pemasaran", "lainnya"];
 

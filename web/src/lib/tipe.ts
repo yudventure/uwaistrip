@@ -89,7 +89,7 @@ export type TarifPrivate = { id: string; label: string; minPax: number; maxPax: 
 
 export type JenisPesanan = "open" | "private";
 export type StatusPesanan = "baru" | "penawaran" | "menunggu_dp" | "dp" | "lunas" | "selesai" | "batal";
-export type SumberPesanan = "website" | "whatsapp" | "instagram" | "referensi" | "agen" | "lainnya";
+export type SumberPesanan = "website" | "whatsapp" | "instagram" | "tiktok" | "facebook" | "referensi" | "agen" | "lainnya";
 
 export type Pesanan = {
   id: string;

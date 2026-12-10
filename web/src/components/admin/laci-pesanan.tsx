@@ -16,6 +16,8 @@ export const LABEL_SUMBER: Record<SumberPesanan, string> = {
   website: "Website",
   whatsapp: "WhatsApp",
   instagram: "Instagram",
+  tiktok: "TikTok",
+  facebook: "Facebook",
   referensi: "Referensi teman",
   agen: "Agen/mitra",
   lainnya: "Lainnya",

@@ -5,8 +5,12 @@ import { kabariPesananBaru } from "@/lib/server/email";
 import { bacaPengaturan } from "@/lib/server/pengaturan";
 import { buatPesanan, GalatBisnis } from "@/lib/server/pesanan";
 import { badan, bulat, gagal, ok, tanggalSah, teks } from "@/lib/server/rute";
+import type { SumberPesanan } from "@/lib/tipe";
 
 export const dynamic = "force-dynamic";
+
+/** Sumber yang boleh dikirim pengunjung (dari tautan bio media sosial, mis. /ig). Lainnya: "website". */
+const SUMBER_PUBLIK: SumberPesanan[] = ["website", "instagram", "tiktok", "facebook", "whatsapp"];
 
 /** Pembatas sederhana per alamat IP: 8 kiriman per jam. */
 const jejak = new Map<string, number[]>();
@@ -91,7 +95,7 @@ export async function POST(req: Request) {
         hargaPerOrang: null,
         total: null,
         dpPersen: set.dpPersen,
-        sumber: "website",
+        sumber: SUMBER_PUBLIK.includes(o.sumber as SumberPesanan) ? (o.sumber as SumberPesanan) : "website",
       },
       "Website",
       { periksaSisaPublik: jenis === "open" },
