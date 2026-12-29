@@ -12,9 +12,25 @@ import { bacaPengaturan } from "./pengaturan";
  */
 export const smtpSiap = () => Boolean(env("SMTP_HOST") && env("SMTP_USER") && env("SMTP_PASS"));
 
+/**
+ * Host, port, dan akun ditulis satu per satu, bukan URL koneksi atau nama
+ * layanan (`service`), supaya isi variabel tidak bisa memilih transport lain.
+ * Port selain 465 memakai STARTTLS: requireTLS membuat sandi SMTP tidak pernah
+ * terkirim tanpa enkripsi walau tawaran STARTTLS dihapus di jalan. Server di
+ * mesin sendiri (uji lokal) dikecualikan.
+ */
+const LOOPBACK = new Set(["localhost", "127.0.0.1", "::1"]);
 function pengirim() {
+  const host = env("SMTP_HOST");
   const port = Number(env("SMTP_PORT") || 465);
-  return nodemailer.createTransport({ host: env("SMTP_HOST"), port, secure: port === 465, auth: { user: env("SMTP_USER"), pass: env("SMTP_PASS") } });
+  const secure = port === 465;
+  return nodemailer.createTransport({
+    host,
+    port,
+    secure,
+    requireTLS: !secure && !LOOPBACK.has(host.toLowerCase()),
+    auth: { user: env("SMTP_USER"), pass: env("SMTP_PASS") },
+  });
 }
 
 export async function kirimEmail(ke: string, judul: string, isi: string) {
